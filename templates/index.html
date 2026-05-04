@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+
+        <div class="card shadow-sm">
+            <div class="card-body text-center">
+
+                <h4 class="mb-4">Menu</h4>
+
+                <div class="d-grid gap-3">
+                    <a href="/support" class="btn btn-primary btn-lg">
+                        Gọi hỗ trợ
+                    </a>
+
+                    <a href="/report" class="btn btn-success btn-lg">
+                        Báo cáo hao phí thời gian hỗ trợ
+                    </a>
+
+                    <a href="/qr" class="btn btn-warning btn-lg">
+                        Tạo QR gọi hỗ trợ
+                    </a>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-5">
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+
+                <h4 class="mb-4 text-center">Gọi hỗ trợ</h4>
+
+                <form method="post">
+
+                    <div class="mb-3">
+                        <label class="form-label">Mã nhân viên <span class="text-danger">*</span></label>
+                        <input type="text" name="employee_id" class="form-control form-control-lg" maxlength="20" required>
+                    </div>
+
+                    <!-- <div class="mb-3">
+                        <label class="form-label">Ngày yêu cầu</label>
+                        <input type="text" class="form-control form-control-lg" value="Tự động lấy giờ server" readonly>
+                    </div> -->
+
+                    <div class="mb-3">
+                        <label class="form-label">Lý do lỗi <span class="text-danger">*</span></label>
+                        <select name="reason" class="form-select form-select-lg" required>
+                            <option value="">-- Chọn lý do --</option>
+                            <option value="Lỗi phần mềm">Lỗi phần mềm</option>
+                            <option value="Hư máy tính">Hư máy tính</option>
+                            <option value="Lỗi kết nối">Lỗi kết nối</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Mô tả lỗi</label>
+                        <textarea name="description" class="form-control" rows="4" maxlength="200"></textarea>
+                    </div>
+
+                    <div class="d-flex gap-2 justify-content-end">
+                        <button type="reset" class="btn btn-outline-secondary">
+                            Hủy
+                        </button>
+
+                        <button type="submit" class="btn btn-primary">
+                            Lưu
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

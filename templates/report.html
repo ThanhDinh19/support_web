@@ -1,0 +1,429 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    .summary-card {
+        border: none;
+        border-radius: 14px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .summary-title {
+        font-size: 14px;
+        color: #6c757d;
+        margin-bottom: 6px;
+    }
+
+    .summary-value {
+        font-size: 28px;
+        font-weight: 700;
+        margin-bottom: 0;
+    }
+
+    .chart-card {
+        border: none;
+        border-radius: 14px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        height: 100%;
+    }
+
+    .chart-box {
+        position: relative;
+        height: 320px;
+    }
+
+    .report-tab-content {
+        background: #fff;
+        border: 1px solid #dee2e6;
+        border-top: none;
+        padding: 20px;
+        border-radius: 0 0 12px 12px;
+    }
+
+    .nav-tabs .nav-link {
+        font-weight: 600;
+    }
+
+    @media (max-width: 768px) {
+        .chart-box {
+            height: 260px;
+        }
+
+        .summary-value {
+            font-size: 24px;
+        }
+
+        .report-tab-content {
+            padding: 12px;
+        }
+    }
+</style>
+
+<h4 class="mb-3">Báo cáo hao phí thời gian hỗ trợ</h4>
+
+<form method="get" class="card card-body mb-3 shadow-sm">
+    <div class="row g-3 align-items-end">
+
+        <div class="col-12 col-md-4">
+            <label class="form-label">Từ ngày</label>
+            <input type="date" name="from_date" class="form-control" value="{{ from_date }}">
+        </div>
+
+        <div class="col-12 col-md-4">
+            <label class="form-label">Đến ngày</label>
+            <input type="date" name="to_date" class="form-control" value="{{ to_date }}">
+        </div>
+
+        <div class="col-12 col-md-4 d-grid gap-2 d-md-flex">
+            <button type="submit" class="btn btn-primary">
+                Lọc
+            </button>
+
+            <a class="btn btn-success"
+               href="/export?from_date={{ from_date }}&to_date={{ to_date }}">
+                Xuất Excel
+            </a>
+        </div>
+
+    </div>
+</form>
+
+<ul class="nav nav-tabs" id="reportTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active"
+                id="chart-tab"
+                data-bs-toggle="tab"
+                data-bs-target="#chart-pane"
+                type="button"
+                role="tab">
+            Tổng quan & biểu đồ
+        </button>
+    </li>
+
+    <li class="nav-item" role="presentation">
+        <button class="nav-link"
+                id="detail-tab"
+                data-bs-toggle="tab"
+                data-bs-target="#detail-pane"
+                type="button"
+                role="tab">
+            Dữ liệu chi tiết
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content report-tab-content" id="reportTabsContent">
+
+    <div class="tab-pane fade show active" id="chart-pane" role="tabpanel">
+
+        <div class="row g-3 mb-3">
+            <div class="col-6 col-lg-2">
+                <div class="card summary-card">
+                    <div class="card-body">
+                        <div class="summary-title">Tổng yêu cầu</div>
+                        <p class="summary-value">{{ summary.total_requests or 0 }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-2">
+                <div class="card summary-card">
+                    <div class="card-body">
+                        <div class="summary-title">New</div>
+                        <p class="summary-value text-warning">{{ summary.total_new or 0 }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-2">
+                <div class="card summary-card">
+                    <div class="card-body">
+                        <div class="summary-title">Done</div>
+                        <p class="summary-value text-success">{{ summary.total_done or 0 }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-2">
+                <div class="card summary-card">
+                    <div class="card-body">
+                        <div class="summary-title">Reject</div>
+                        <p class="summary-value text-danger">{{ summary.total_reject or 0 }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-2">
+                <div class="card summary-card">
+                    <div class="card-body">
+                        <div class="summary-title">Tổng phút</div>
+                        <p class="summary-value">{{ summary.total_minutes or 0 }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-2">
+                <div class="card summary-card">
+                    <div class="card-body">
+                        <div class="summary-title">TB phút / yêu cầu</div>
+                        <p class="summary-value">{{ summary.avg_minutes or 0 }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3">
+
+            <div class="col-12 col-lg-6">
+                <div class="card chart-card">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">Số lượng yêu cầu theo ngày</h5>
+                        <div class="chart-box">
+                            <canvas id="chartByDay"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-lg-6">
+                <div class="card chart-card">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">Tổng phút hỗ trợ theo ngày</h5>
+                        <div class="chart-box">
+                            <canvas id="chartMinutesByDay"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-lg-6">
+                <div class="card chart-card">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">Tỷ lệ lý do lỗi</h5>
+                        <div class="chart-box">
+                            <canvas id="chartByReason"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-lg-6">
+                <div class="card chart-card">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">Trạng thái xử lý</h5>
+                        <div class="chart-box">
+                            <canvas id="chartByStatus"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="tab-pane fade" id="detail-pane" role="tabpanel">
+
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <h5 class="mb-0">Dữ liệu chi tiết</h5>
+
+            <a class="btn btn-success btn-sm"
+               href="/export?from_date={{ from_date }}&to_date={{ to_date }}">
+                Xuất Excel
+            </a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Mã NV</th>
+                        <th>Ngày yêu cầu</th>
+                        <th>Lý do lỗi</th>
+                        <th>Mô tả lỗi</th>
+                        <th>Ngày hoàn thành</th>
+                        <th>Trạng thái</th>
+                        <th>Số phút</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for r in rows %}
+                    <tr>
+                        <td>{{ r.id }}</td>
+                        <td>{{ r.employee_id }}</td>
+                        <td>{{ r.request_date }}</td>
+                        <td>{{ r.reason }}</td>
+                        <td>{{ r.description or "" }}</td>
+                        <td>{{ r.completed_date or "" }}</td>
+                        <td>
+                            {% if r.status == "New" %}
+                                <span class="badge bg-warning text-dark">New</span>
+                            {% elif r.status == "Done" %}
+                                <span class="badge bg-success">Done</span>
+                            {% else %}
+                                <span class="badge bg-danger">Reject</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ r.support_minutes or "" }}</td>
+                        <td>
+                            <form method="post" action="/status/{{ r.id }}" class="d-flex gap-1 flex-wrap">
+
+                                <button name="status" value="Done" class="btn btn-sm btn-success">
+                                    Done
+                                </button>
+
+                                <button name="status" value="Reject" class="btn btn-sm btn-danger">
+                                    Reject
+                                </button>
+
+                                <button name="status" value="New" class="btn btn-sm btn-secondary">
+                                    New
+                                </button>
+
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="9" class="text-center text-muted">
+                            Không có dữ liệu
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    const chartByDay = {{ chart_by_day|safe }};
+    const chartByReason = {{ chart_by_reason|safe }};
+    const chartByStatus = {{ chart_by_status|safe }};
+    const chartMinutesByDay = {{ chart_minutes_by_day|safe }};
+
+    function noDataPlugin(message) {
+        return {
+            id: 'noDataPlugin_' + Math.random().toString(36).substring(2),
+            afterDraw(chart) {
+                const datasets = chart.data.datasets || [];
+                const hasData = datasets.some(ds => {
+                    return ds.data && ds.data.some(value => Number(value) > 0);
+                });
+
+                if (!hasData) {
+                    const ctx = chart.ctx;
+                    const width = chart.width;
+                    const height = chart.height;
+
+                    ctx.save();
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.font = '16px Arial';
+                    ctx.fillStyle = '#6c757d';
+                    ctx.fillText(message, width / 2, height / 2);
+                    ctx.restore();
+                }
+            }
+        };
+    }
+
+    const commonOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    };
+
+    const chart1 = new Chart(document.getElementById('chartByDay'), {
+        type: 'bar',
+        data: {
+            labels: chartByDay.map(item => item.label),
+            datasets: [{
+                label: 'Số yêu cầu',
+                data: chartByDay.map(item => item.total)
+            }]
+        },
+        options: {
+            ...commonOptions,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0
+                    }
+                }
+            }
+        },
+        plugins: [noDataPlugin('Không có dữ liệu')]
+    });
+
+    const chart2 = new Chart(document.getElementById('chartMinutesByDay'), {
+        type: 'bar',
+        data: {
+            labels: chartMinutesByDay.map(item => item.label),
+            datasets: [{
+                label: 'Tổng phút hỗ trợ',
+                data: chartMinutesByDay.map(item => item.total)
+            }]
+        },
+        options: {
+            ...commonOptions,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        },
+        plugins: [noDataPlugin('Không có dữ liệu')]
+    });
+
+    const chart3 = new Chart(document.getElementById('chartByReason'), {
+        type: 'doughnut',
+        data: {
+            labels: chartByReason.map(item => item.label),
+            datasets: [{
+                label: 'Số lượng',
+                data: chartByReason.map(item => item.total)
+            }]
+        },
+        options: commonOptions,
+        plugins: [noDataPlugin('Không có dữ liệu')]
+    });
+
+    const chart4 = new Chart(document.getElementById('chartByStatus'), {
+        type: 'doughnut',
+        data: {
+            labels: chartByStatus.map(item => item.label),
+            datasets: [{
+                label: 'Số lượng',
+                data: chartByStatus.map(item => item.total)
+            }]
+        },
+        options: commonOptions,
+        plugins: [noDataPlugin('Không có dữ liệu')]
+    });
+
+    document.querySelectorAll('button[data-bs-toggle="tab"]').forEach(tabButton => {
+        tabButton.addEventListener('shown.bs.tab', function () {
+            chart1.resize();
+            chart2.resize();
+            chart3.resize();
+            chart4.resize();
+        });
+    });
+</script>
+
+{% endblock %}

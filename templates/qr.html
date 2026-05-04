@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-md-6 col-lg-4">
+
+        <div class="card shadow-sm">
+            <div class="card-body text-center">
+
+                <h4 class="mb-3">QR gọi hỗ trợ</h4>
+
+                <img src="/qr-image" class="img-fluid mb-3" alt="QR Code">
+
+                <p class="small text-muted">
+                    Scan QR này để mở form Gọi hỗ trợ.
+                </p>
+
+                <div class="alert alert-info small">
+                    Link form:<br>
+                    <strong>{{ support_url }}</strong>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
