@@ -9,11 +9,6 @@ import json
 app = Flask(__name__)
 app.secret_key = "change-this-secret-key"
 
-# Sửa lại SERVER cho đúng máy của bạn
-# Ví dụ:
-# SERVER=localhost
-# SERVER=localhost\\SQLEXPRESS
-# SERVER=192.168.1.50
 LAN_IP = "192.168.10.149"
 PORT = 8000
 
@@ -25,16 +20,6 @@ DB_CONFIG = {
     "port": 3306,
     "charset": "utf8mb4"
 }
-# Nếu dùng user/password SQL Server thì dùng mẫu này:
-# CONN_STR = (
-#     "DRIVER={ODBC Driver 17 for SQL Server};"
-#     "SERVER=localhost\\SQLEXPRESS;"
-#     "DATABASE=SupportDB;"
-#     "UID=sa;"
-#     "PWD=your_password;"
-#     "TrustServerCertificate=yes;"
-# )
-
 
 
 def get_conn():
