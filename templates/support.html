@@ -13,28 +13,41 @@
                 <form method="post">
 
                     <div class="mb-3">
-                        <label class="form-label">Mã nhân viên <span class="text-danger">*</span></label>
-                        <input type="text" name="employee_id" class="form-control form-control-lg" maxlength="20" required>
+                        <label class="form-label">
+                            Mã nhân viên <span class="text-danger">*</span>
+                        </label>
+
+                        <input type="text" name="employee_id" class="form-control form-control-lg" maxlength="30"
+                            placeholder="Nhập mã nhân viên" required>
                     </div>
 
-                    <!-- <div class="mb-3">
+                    <div class="mb-3">
                         <label class="form-label">Ngày yêu cầu</label>
-                        <input type="text" class="form-control form-control-lg" value="Tự động lấy giờ server" readonly>
-                    </div> -->
+                        <input type="text" class="form-control form-control-lg" value="{{ server_now }}" readonly>
+                        <!-- <div class="form-text">
+                            Hệ thống tự lấy giờ server khi bấm Lưu, không cho chỉnh sửa.
+                        </div> -->
+                    </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Lý do lỗi <span class="text-danger">*</span></label>
-                        <select name="reason" class="form-select form-select-lg" required>
+                        <label class="form-label">
+                            Lý do lỗi <span class="text-danger">*</span>
+                        </label>
+
+                        <select name="reason_id" class="form-select form-select-lg" required>
                             <option value="">-- Chọn lý do --</option>
-                            <option value="Lỗi phần mềm">Lỗi phần mềm</option>
-                            <option value="Hư máy tính">Hư máy tính</option>
-                            <option value="Lỗi kết nối">Lỗi kết nối</option>
+
+                            {% for item in reasons %}
+                            <option value="{{ item.id }}">{{ item.name }}</option>
+                            {% endfor %}
                         </select>
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label">Mô tả lỗi</label>
-                        <textarea name="description" class="form-control" rows="4" maxlength="200"></textarea>
+
+                        <textarea name="description" class="form-control" rows="4" maxlength="200"
+                            placeholder="Nhập mô tả lỗi nếu có"></textarea>
                     </div>
 
                     <div class="d-flex gap-2 justify-content-end">

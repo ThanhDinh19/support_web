@@ -9,7 +9,8 @@ import json
 app = Flask(__name__)
 app.secret_key = "change-this-secret-key"
 
-LAN_IP = "192.168.10.149"
+# Nếu chạy trên server thì dùng IP server
+SERVER_IP = "192.168.10.149"
 PORT = 8000
 
 DB_CONFIG = {
@@ -26,11 +27,6 @@ def get_conn():
     return mysql.connector.connect(**DB_CONFIG)
 
 
-def rows_to_dict(cursor, rows):
-    columns = [col[0] for col in cursor.description]
-    return [dict(zip(columns, row)) for row in rows]
-
-
 @app.route("/")
 def index():
     return render_template("index.html")
@@ -38,30 +34,32 @@ def index():
 
 @app.route("/support", methods=["GET", "POST"])
 def support():
+    conn = get_conn()
+    cursor = conn.cursor(dictionary=True)
+
     if request.method == "POST":
         employee_id = request.form.get("employee_id", "").strip()
-        reason = request.form.get("reason", "").strip()
+        reason_id = request.form.get("reason_id", "").strip()
         description = request.form.get("description", "").strip()
 
         if not employee_id:
+            conn.close()
             flash("Vui lòng nhập mã nhân viên.", "danger")
             return redirect(url_for("support"))
 
-        if not reason:
+        if not reason_id:
+            conn.close()
             flash("Vui lòng chọn lý do lỗi.", "danger")
             return redirect(url_for("support"))
-
-        conn = get_conn()
-        cursor = conn.cursor()
 
         cursor.execute(
             """
             INSERT INTO support_requests 
-                (employee_id, reason, description)
+                (employee_id, reason_id, description)
             VALUES 
                 (%s, %s, %s)
             """,
-            (employee_id, reason, description)
+            (employee_id, reason_id, description)
         )
 
         conn.commit()
@@ -70,40 +68,108 @@ def support():
         flash("Đã lưu yêu cầu hỗ trợ thành công.", "success")
         return redirect(url_for("support"))
 
-    return render_template("support.html")
+    # Lấy giờ hiện tại từ MySQL server
+    cursor.execute(
+        """
+        SELECT DATE_FORMAT(NOW(), '%d/%m/%Y %H:%i') AS server_now
+        """
+    )
+    server_now = cursor.fetchone()["server_now"]
 
+    # Lấy danh sách lý do lỗi
+    cursor.execute(
+        """
+        SELECT id, name
+        FROM support_reasons
+        ORDER BY id
+        """
+    )
+    reasons = cursor.fetchall()
+
+    conn.close()
+
+    return render_template(
+        "support.html",
+        reasons=reasons,
+        server_now=server_now
+    )
 
 @app.route("/report")
 def report():
     today = date.today().isoformat()
+
     from_date = request.args.get("from_date") or today
     to_date = request.args.get("to_date") or today
+    reason_id = request.args.get("reason_id") or "all"
+    employee_id = request.args.get("employee_id", "").strip()
 
     conn = get_conn()
     cursor = conn.cursor(dictionary=True)
 
-    # Dữ liệu chi tiết cho bảng
+    # Lấy danh sách loại hỗ trợ cho dropdown filter
     cursor.execute(
         """
+        SELECT id, name
+        FROM support_reasons
+        ORDER BY id
+        """
+    )
+    reasons = cursor.fetchall()
+
+    # Lấy danh sách trạng thái
+    cursor.execute(
+        """
+        SELECT id, name
+        FROM request_statuses
+        ORDER BY id
+        """
+    )
+    statuses = cursor.fetchall()
+
+    # Điều kiện cho bảng dữ liệu chi tiết
+    # Lưu ý: chỉ lấy trạng thái Mới status_id = 1
+    detail_where = """
+        sr.request_date >= %s
+        AND sr.request_date < DATE_ADD(%s, INTERVAL 1 DAY)
+        AND sr.status_id = 1
+    """
+
+    detail_params = [from_date, to_date]
+
+    if reason_id != "all":
+        detail_where += " AND sr.reason_id = %s"
+        detail_params.append(reason_id)
+
+    if employee_id:
+        detail_where += " AND sr.employee_id LIKE %s"
+        detail_params.append(f"%{employee_id}%")
+
+    # Dữ liệu chi tiết cho tab xử lý
+    cursor.execute(
+        f"""
         SELECT
-            id,
-            employee_id,
-            request_date,
-            reason,
-            description,
-            completed_date,
-            status,
+            sr.id,
+            sr.employee_id,
+            sr.request_date,
+            sr.completed_date,
+            sr.description,
+            sr.support_staff_id,
+            sr.reason_id,
+            r.name AS reason_name,
+            sr.status_id,
+            s.name AS status_name,
             CASE
-                WHEN completed_date IS NOT NULL
-                THEN TIMESTAMPDIFF(MINUTE, request_date, completed_date)
+                WHEN sr.completed_date IS NOT NULL
+                THEN TIMESTAMPDIFF(MINUTE, sr.request_date, sr.completed_date)
                 ELSE NULL
             END AS support_minutes
-        FROM support_requests
-        WHERE request_date >= %s
-          AND request_date < DATE_ADD(%s, INTERVAL 1 DAY)
-        ORDER BY request_date DESC
+        FROM support_requests sr
+        JOIN support_reasons r ON sr.reason_id = r.id
+        JOIN request_statuses s ON sr.status_id = s.id
+        WHERE {detail_where}
+        ORDER BY sr.request_date DESC
         """,
-        (from_date, to_date)
+        detail_params
     )
     rows = cursor.fetchall()
 
@@ -112,14 +178,14 @@ def report():
         """
         SELECT
             COUNT(*) AS total_requests,
-            SUM(CASE WHEN status = 'New' THEN 1 ELSE 0 END) AS total_new,
-            SUM(CASE WHEN status = 'Done' THEN 1 ELSE 0 END) AS total_done,
-            SUM(CASE WHEN status = 'Reject' THEN 1 ELSE 0 END) AS total_reject,
+            SUM(CASE WHEN sr.status_id = 1 THEN 1 ELSE 0 END) AS total_new,
+            SUM(CASE WHEN sr.status_id = 2 THEN 1 ELSE 0 END) AS total_done,
+            SUM(CASE WHEN sr.status_id = 3 THEN 1 ELSE 0 END) AS total_reject,
             COALESCE(
                 SUM(
                     CASE
-                        WHEN completed_date IS NOT NULL
-                        THEN TIMESTAMPDIFF(MINUTE, request_date, completed_date)
+                        WHEN sr.completed_date IS NOT NULL
+                        THEN TIMESTAMPDIFF(MINUTE, sr.request_date, sr.completed_date)
                         ELSE 0
                     END
                 ), 0
@@ -128,16 +194,16 @@ def report():
                 ROUND(
                     AVG(
                         CASE
-                            WHEN completed_date IS NOT NULL
-                            THEN TIMESTAMPDIFF(MINUTE, request_date, completed_date)
+                            WHEN sr.completed_date IS NOT NULL
+                            THEN TIMESTAMPDIFF(MINUTE, sr.request_date, sr.completed_date)
                             ELSE NULL
                         END
                     ), 1
                 ), 0
             ) AS avg_minutes
-        FROM support_requests
-        WHERE request_date >= %s
-          AND request_date < DATE_ADD(%s, INTERVAL 1 DAY)
+        FROM support_requests sr
+        WHERE sr.request_date >= %s
+          AND sr.request_date < DATE_ADD(%s, INTERVAL 1 DAY)
         """,
         (from_date, to_date)
     )
@@ -147,13 +213,13 @@ def report():
     cursor.execute(
         """
         SELECT
-            DATE(request_date) AS label,
+            DATE(sr.request_date) AS label,
             COUNT(*) AS total
-        FROM support_requests
-        WHERE request_date >= %s
-          AND request_date < DATE_ADD(%s, INTERVAL 1 DAY)
-        GROUP BY DATE(request_date)
-        ORDER BY DATE(request_date)
+        FROM support_requests sr
+        WHERE sr.request_date >= %s
+          AND sr.request_date < DATE_ADD(%s, INTERVAL 1 DAY)
+        GROUP BY DATE(sr.request_date)
+        ORDER BY DATE(sr.request_date)
         """,
         (from_date, to_date)
     )
@@ -163,12 +229,13 @@ def report():
     cursor.execute(
         """
         SELECT
-            reason AS label,
+            r.name AS label,
             COUNT(*) AS total
-        FROM support_requests
-        WHERE request_date >= %s
-          AND request_date < DATE_ADD(%s, INTERVAL 1 DAY)
-        GROUP BY reason
+        FROM support_requests sr
+        JOIN support_reasons r ON sr.reason_id = r.id
+        WHERE sr.request_date >= %s
+          AND sr.request_date < DATE_ADD(%s, INTERVAL 1 DAY)
+        GROUP BY r.name
         ORDER BY total DESC
         """,
         (from_date, to_date)
@@ -179,12 +246,13 @@ def report():
     cursor.execute(
         """
         SELECT
-            status AS label,
+            s.name AS label,
             COUNT(*) AS total
-        FROM support_requests
-        WHERE request_date >= %s
-          AND request_date < DATE_ADD(%s, INTERVAL 1 DAY)
-        GROUP BY status
+        FROM support_requests sr
+        JOIN request_statuses s ON sr.status_id = s.id
+        WHERE sr.request_date >= %s
+          AND sr.request_date < DATE_ADD(%s, INTERVAL 1 DAY)
+        GROUP BY s.name
         ORDER BY total DESC
         """,
         (from_date, to_date)
@@ -195,23 +263,75 @@ def report():
     cursor.execute(
         """
         SELECT
-            DATE(request_date) AS label,
+            DATE(sr.request_date) AS label,
             SUM(
                 CASE
-                    WHEN completed_date IS NOT NULL
-                    THEN TIMESTAMPDIFF(MINUTE, request_date, completed_date)
+                    WHEN sr.completed_date IS NOT NULL
+                    THEN TIMESTAMPDIFF(MINUTE, sr.request_date, sr.completed_date)
                     ELSE 0
                 END
             ) AS total
-        FROM support_requests
-        WHERE request_date >= %s
-          AND request_date < DATE_ADD(%s, INTERVAL 1 DAY)
-        GROUP BY DATE(request_date)
-        ORDER BY DATE(request_date)
+        FROM support_requests sr
+        WHERE sr.request_date >= %s
+          AND sr.request_date < DATE_ADD(%s, INTERVAL 1 DAY)
+        GROUP BY DATE(sr.request_date)
+        ORDER BY DATE(sr.request_date)
         """,
         (from_date, to_date)
     )
     chart_minutes_by_day = cursor.fetchall()
+
+
+    # Tra cứu hỗ trợ
+    # Filter cho tab Tra cứu hỗ trợ
+    search_from_date = request.args.get("search_from_date") or from_date
+    search_to_date = request.args.get("search_to_date") or to_date
+    search_reason_id = request.args.get("search_reason_id") or "all"
+    search_status_id = request.args.get("search_status_id") or "all"
+
+    search_where = """
+        sr.request_date >= %s
+        AND sr.request_date < DATE_ADD(%s, INTERVAL 1 DAY)
+    """
+
+    search_params = [search_from_date, search_to_date]
+
+    if search_reason_id != "all":
+        search_where += " AND sr.reason_id = %s"
+        search_params.append(search_reason_id)
+
+    if search_status_id != "all":
+        search_where += " AND sr.status_id = %s"
+        search_params.append(search_status_id)
+
+    cursor.execute(
+        f"""
+        SELECT
+            sr.id,
+            sr.employee_id,
+            sr.request_date,
+            sr.completed_date,
+            sr.description,
+            sr.reason_id,
+            r.name AS reason_name,
+            sr.status_id,
+            s.name AS status_name,
+            CASE
+                WHEN sr.completed_date IS NOT NULL
+                THEN TIMESTAMPDIFF(MINUTE, sr.request_date, sr.completed_date)
+                ELSE 0
+            END AS support_minutes
+        FROM support_requests sr
+        JOIN support_reasons r ON sr.reason_id = r.id
+        JOIN request_statuses s ON sr.status_id = s.id
+        WHERE {search_where}
+        ORDER BY sr.request_date DESC
+        """,
+        search_params
+    )
+
+    search_rows = cursor.fetchall()
+
 
     conn.close()
 
@@ -219,8 +339,17 @@ def report():
         "report.html",
         rows=rows,
         summary=summary,
+        reasons=reasons,
+        statuses=statuses,
+        search_rows=search_rows,
         from_date=from_date,
         to_date=to_date,
+        reason_id=reason_id,
+        employee_id=employee_id,
+        search_from_date=search_from_date,
+        search_to_date=search_to_date,
+        search_reason_id=search_reason_id,
+        search_status_id=search_status_id,
         chart_by_day=json.dumps(chart_by_day, default=str),
         chart_by_reason=json.dumps(chart_by_reason, default=str),
         chart_by_status=json.dumps(chart_by_status, default=str),
@@ -228,34 +357,109 @@ def report():
     )
 
 
+@app.route("/bulk-status", methods=["POST"])
+def bulk_update_status():
+    selected_ids = request.form.getlist("selected_ids")
+    action = request.form.get("action")
+
+    from_date = request.form.get("from_date")
+    to_date = request.form.get("to_date")
+    reason_id = request.form.get("reason_id") or "all"
+    employee_id = request.form.get("employee_id") or ""
+
+    if not selected_ids:
+        flash("Vui lòng chọn ít nhất một dòng.", "warning")
+        return redirect(url_for(
+            "report",
+            tab="detail",
+            from_date=from_date,
+            to_date=to_date,
+            reason_id=reason_id,
+            employee_id=employee_id
+        ))
+
+    if action == "complete":
+        status_id = 2
+    elif action == "reject":
+        status_id = 3
+    else:
+        flash("Thao tác không hợp lệ.", "danger")
+        return redirect(url_for(
+            "report",
+            tab="detail",
+            from_date=from_date,
+            to_date=to_date,
+            reason_id=reason_id,
+            employee_id=employee_id
+        ))
+
+    placeholders = ",".join(["%s"] * len(selected_ids))
+
+    conn = get_conn()
+    cursor = conn.cursor()
+
+    cursor.execute(
+        f"""
+        UPDATE support_requests
+        SET status_id = %s,
+            completed_date = NOW()
+        WHERE id IN ({placeholders})
+          AND status_id = 1
+        """,
+        [status_id] + selected_ids
+    )
+
+    conn.commit()
+    conn.close()
+
+    if action == "complete":
+        flash("Đã cập nhật hoàn thành các yêu cầu đã chọn.", "success")
+    else:
+        flash("Đã hủy / từ chối các yêu cầu đã chọn.", "success")
+
+    return redirect(url_for(
+        "report",
+        tab="detail",
+        from_date=from_date,
+        to_date=to_date,
+        reason_id=reason_id,
+        employee_id=employee_id
+    ))
+
+
 @app.route("/status/<int:request_id>", methods=["POST"])
 def update_status(request_id):
-    status = request.form.get("status")
+    status_id = request.form.get("status_id", "").strip()
 
-    if status not in ["New", "Done", "Reject"]:
+    if status_id not in ["1", "2", "3"]:
         flash("Trạng thái không hợp lệ.", "danger")
         return redirect(url_for("report"))
 
     conn = get_conn()
     cursor = conn.cursor()
 
-    if status == "New":
+    # 1 = Mới
+    # 2 = Đã hoàn thành
+    # 3 = Reject
+    if status_id == "1":
         cursor.execute(
             """
             UPDATE support_requests
-            SET status = %s, completed_date = NULL
+            SET status_id = %s,
+                completed_date = NULL
             WHERE id = %s
             """,
-            (status, request_id)
+            (status_id, request_id)
         )
     else:
         cursor.execute(
             """
             UPDATE support_requests
-            SET status = %s, completed_date = NOW()
+            SET status_id = %s,
+                completed_date = NOW()
             WHERE id = %s
             """,
-            (status, request_id)
+            (status_id, request_id)
         )
 
     conn.commit()
@@ -273,22 +477,25 @@ def export_excel():
 
     query = """
         SELECT
-            id AS `ID`,
-            employee_id AS `Mã nhân viên`,
-            request_date AS `Ngày yêu cầu`,
-            reason AS `Lý do lỗi`,
-            description AS `Mô tả lỗi`,
-            completed_date AS `Ngày hoàn thành`,
-            status AS `Trạng thái`,
+            sr.id AS `ID`,
+            sr.employee_id AS `Mã nhân viên`,
+            sr.request_date AS `Ngày yêu cầu`,
+            r.name AS `Lý do lỗi`,
+            sr.description AS `Mô tả lỗi`,
+            sr.completed_date AS `Ngày hoàn thành`,
+            s.name AS `Trạng thái`,
+            sr.support_staff_id AS `Mã NVSP`,
             CASE
-                WHEN completed_date IS NOT NULL
-                THEN TIMESTAMPDIFF(MINUTE, request_date, completed_date)
+                WHEN sr.completed_date IS NOT NULL
+                THEN TIMESTAMPDIFF(MINUTE, sr.request_date, sr.completed_date)
                 ELSE NULL
             END AS `Số phút hỗ trợ`
-        FROM support_requests
-        WHERE request_date >= %s
-        AND request_date < DATE_ADD(%s, INTERVAL 1 DAY)
-        ORDER BY request_date DESC
+        FROM support_requests sr
+        JOIN support_reasons r ON sr.reason_id = r.id
+        JOIN request_statuses s ON sr.status_id = s.id
+        WHERE sr.request_date >= %s
+          AND sr.request_date < DATE_ADD(%s, INTERVAL 1 DAY)
+        ORDER BY sr.request_date DESC
     """
 
     conn = get_conn()
@@ -311,15 +518,16 @@ def export_excel():
         mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     )
 
+
 @app.route("/qr")
 def qr_page():
-    support_url = f"http://{LAN_IP}:{PORT}/support"
+    support_url = f"http://{SERVER_IP}:{PORT}/support"
     return render_template("qr.html", support_url=support_url)
 
 
 @app.route("/qr-image")
 def qr_image():
-    support_url = f"http://{LAN_IP}:{PORT}/support"
+    support_url = f"http://{SERVER_IP}:{PORT}/support"
 
     img = qrcode.make(support_url)
     buffer = BytesIO()

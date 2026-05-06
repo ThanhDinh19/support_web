@@ -6,7 +6,7 @@
     .summary-card {
         border: none;
         border-radius: 14px;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
     }
 
     .summary-title {
@@ -24,7 +24,7 @@
     .chart-card {
         border: none;
         border-radius: 14px;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
         height: 100%;
     }
 
@@ -45,6 +45,63 @@
         font-weight: 600;
     }
 
+    .mobile-result-card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+        padding: 14px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .mobile-result-card.selected {
+        border-color: #0d6efd;
+        background: #f0f6ff;
+    }
+
+    .mobile-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 7px 0;
+        border-bottom: 1px dashed #e5e7eb;
+    }
+
+    .mobile-row:last-child {
+        border-bottom: none;
+    }
+
+    .mobile-label {
+        min-width: 92px;
+        font-weight: 600;
+        color: #6b7280;
+        font-size: 14px;
+    }
+
+    .mobile-value {
+        flex: 1;
+        text-align: right;
+        color: #111827;
+        font-size: 14px;
+        word-break: break-word;
+    }
+
+    .mobile-card-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: #111827;
+    }
+
+    .mobile-card-subtitle {
+        font-size: 13px;
+        color: #6b7280;
+    }
+
+    .mobile-check {
+        width: 20px;
+        height: 20px;
+    }
+
     @media (max-width: 768px) {
         .chart-box {
             height: 260px;
@@ -58,64 +115,121 @@
             padding: 12px;
         }
     }
+
+    @media (max-width: 576px) {
+        h4 {
+            font-size: 20px;
+        }
+
+        #reportTabs {
+            display: flex;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            overflow-y: hidden;
+            white-space: nowrap;
+            gap: 6px;
+            padding-bottom: 6px;
+        }
+
+        #reportTabs .nav-item {
+            flex: 0 0 auto;
+        }
+
+        #reportTabs .nav-link {
+            font-size: 13px;
+            padding: 8px 10px;
+            border-radius: 10px;
+        }
+
+        #reportTabs .nav-link.active {
+            font-weight: 700;
+        }
+
+        .report-tab-content {
+            padding: 12px;
+        }
+
+        .card.card-body {
+            padding: 14px;
+        }
+
+        .detail-action-bar {
+            align-items: stretch !important;
+        }
+
+        .detail-action-bar .action-buttons {
+            width: 100%;
+            display: grid !important;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .detail-action-bar .action-buttons .btn-outline-success {
+            grid-column: 1 / 3;
+        }
+    }
 </style>
 
 <h4 class="mb-3">Báo cáo hao phí thời gian hỗ trợ</h4>
-
-<form method="get" class="card card-body mb-3 shadow-sm">
-    <div class="row g-3 align-items-end">
-
-        <div class="col-12 col-md-4">
-            <label class="form-label">Từ ngày</label>
-            <input type="date" name="from_date" class="form-control" value="{{ from_date }}">
-        </div>
-
-        <div class="col-12 col-md-4">
-            <label class="form-label">Đến ngày</label>
-            <input type="date" name="to_date" class="form-control" value="{{ to_date }}">
-        </div>
-
-        <div class="col-12 col-md-4 d-grid gap-2 d-md-flex">
-            <button type="submit" class="btn btn-primary">
-                Lọc
-            </button>
-
-            <a class="btn btn-success"
-               href="/export?from_date={{ from_date }}&to_date={{ to_date }}">
-                Xuất Excel
-            </a>
-        </div>
-
-    </div>
-</form>
+{% set active_tab = request.args.get('tab', 'chart') %}
 
 <ul class="nav nav-tabs" id="reportTabs" role="tablist">
     <li class="nav-item" role="presentation">
-        <button class="nav-link active"
-                id="chart-tab"
-                data-bs-toggle="tab"
-                data-bs-target="#chart-pane"
-                type="button"
-                role="tab">
-            Tổng quan & biểu đồ
+        <button class="nav-link {% if active_tab == 'chart' %}active{% endif %}" id="chart-tab" data-bs-toggle="tab"
+            data-bs-target="#chart-pane" type="button" role="tab">
+            <i class="bi bi-bar-chart me-1"></i>
+            Tổng quan
         </button>
     </li>
 
     <li class="nav-item" role="presentation">
-        <button class="nav-link"
-                id="detail-tab"
-                data-bs-toggle="tab"
-                data-bs-target="#detail-pane"
-                type="button"
-                role="tab">
-            Dữ liệu chi tiết
+        <button class="nav-link {% if active_tab == 'detail' %}active{% endif %}" id="detail-tab" data-bs-toggle="tab"
+            data-bs-target="#detail-pane" type="button" role="tab">
+            <i class="bi bi-list-check me-1"></i>
+            Cần hỗ trợ
+        </button>
+    </li>
+
+    <li class="nav-item" role="presentation">
+        <button class="nav-link {% if active_tab == 'search' %}active{% endif %}" id="search-tab" data-bs-toggle="tab"
+            data-bs-target="#search-pane" type="button" role="tab">
+            <i class="bi bi-search me-1"></i>
+            Tra cứu
         </button>
     </li>
 </ul>
 
 <div class="tab-content report-tab-content" id="reportTabsContent">
 
-    <div class="tab-pane fade show active" id="chart-pane" role="tabpanel">
+    <div class="tab-pane fade {% if active_tab == 'chart' %}show active{% endif %}" id="chart-pane" role="tabpanel">
+
+        <form method="get" class="card card-body mb-3 shadow-sm">
+            <input type="hidden" name="tab" value="chart">
+
+            <div class="row g-3 align-items-end">
+
+                <div class="col-12 col-md-4">
+                    <label class="form-label">Từ ngày</label>
+                    <input type="date" name="from_date" class="form-control" value="{{ from_date }}">
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <label class="form-label">Đến ngày</label>
+                    <input type="date" name="to_date" class="form-control" value="{{ to_date }}">
+                </div>
+
+                <div class="col-12 col-md-4 d-grid gap-2 d-md-flex">
+                    <button type="submit" class="btn btn-primary">
+                        Lọc
+                    </button>
+
+                    <a class="btn btn-success" href="/export?from_date={{ from_date }}&to_date={{ to_date }}">
+                        Xuất Excel
+                    </a>
+                </div>
+
+            </div>
+        </form>
 
         <div class="row g-3 mb-3">
             <div class="col-6 col-lg-2">
@@ -130,7 +244,7 @@
             <div class="col-6 col-lg-2">
                 <div class="card summary-card">
                     <div class="card-body">
-                        <div class="summary-title">New</div>
+                        <div class="summary-title">Mới</div>
                         <p class="summary-value text-warning">{{ summary.total_new or 0 }}</p>
                     </div>
                 </div>
@@ -139,7 +253,7 @@
             <div class="col-6 col-lg-2">
                 <div class="card summary-card">
                     <div class="card-body">
-                        <div class="summary-title">Done</div>
+                        <div class="summary-title">Đã hoàn thành</div>
                         <p class="summary-value text-success">{{ summary.total_done or 0 }}</p>
                     </div>
                 </div>
@@ -223,73 +337,282 @@
 
     </div>
 
-    <div class="tab-pane fade" id="detail-pane" role="tabpanel">
+    <div class="tab-pane fade {% if active_tab == 'detail' %}show active{% endif %}" id="detail-pane" role="tabpanel">
 
-        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-            <h5 class="mb-0">Dữ liệu chi tiết</h5>
+        <h5 class="mb-3">Danh sách hỗ trợ chờ xử lý</h5>
 
-            <a class="btn btn-success btn-sm"
-               href="/export?from_date={{ from_date }}&to_date={{ to_date }}">
-                Xuất Excel
-            </a>
-        </div>
+        <form method="get" class="card card-body mb-3 shadow-sm">
+            <input type="hidden" name="tab" value="detail">
 
-        <div class="table-responsive">
+            <div class="row g-3 align-items-end">
+
+                <div class="col-12 col-md-3">
+                    <label class="form-label">Từ ngày <span class="text-danger">*</span></label>
+                    <input type="date" name="from_date" class="form-control" value="{{ from_date }}" required>
+                </div>
+
+                <div class="col-12 col-md-3">
+                    <label class="form-label">Đến ngày <span class="text-danger">*</span></label>
+                    <input type="date" name="to_date" class="form-control" value="{{ to_date }}" required>
+                </div>
+
+                <div class="col-12 col-md-3">
+                    <label class="form-label">Loại hỗ trợ</label>
+                    <select name="reason_id" class="form-select">
+                        <option value="all" {% if reason_id=="all" %}selected{% endif %}>
+                            Tất cả
+                        </option>
+
+                        {% for item in reasons %}
+                        <option value="{{ item.id }}" {% if reason_id|string==item.id|string %}selected{% endif %}>
+                            {{ item.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-3">
+                    <label class="form-label">Mã nhân viên</label>
+                    <input type="text" name="employee_id" class="form-control" value="{{ employee_id or '' }}"
+                        placeholder="Nhập mã NV">
+                </div>
+
+                <div class="col-12 d-flex justify-content-end gap-2 flex-wrap">
+                    <button type="submit" class="btn btn-primary">
+                        Lọc
+                    </button>
+
+                    <a href="/report?tab=detail" class="btn btn-outline-secondary">
+                        Làm mới
+                    </a>
+                </div>
+
+            </div>
+        </form>
+
+        <form method="post" action="/bulk-status" id="bulkActionForm">
+
+            <input type="hidden" name="tab" value="detail">
+            <input type="hidden" name="from_date" value="{{ from_date }}">
+            <input type="hidden" name="to_date" value="{{ to_date }}">
+            <input type="hidden" name="reason_id" value="{{ reason_id }}">
+            <input type="hidden" name="employee_id" value="{{ employee_id or '' }}">
+            <div id="selectedIdsContainer"></div>
+
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2 detail-action-bar">
+
+                <div>
+                    <div class="text-muted mb-2">
+                        Chỉ hiển thị các yêu cầu có trạng thái <strong>Mới</strong>.
+                    </div>
+
+                    <label class="d-inline-flex d-md-none align-items-center gap-2">
+                        <input type="checkbox" id="mobileCheckAll" class="form-check-input">
+                        <span>Chọn tất cả</span>
+                    </label>
+                </div>
+
+                <div class="d-flex gap-2 action-buttons">
+                    <button type="submit" name="action" value="complete" class="btn btn-success" id="btnComplete"
+                        disabled>
+                        Hoàn thành
+                    </button>
+
+                    <button type="submit" name="action" value="reject" class="btn btn-danger" id="btnReject" disabled>
+                        Hủy
+                    </button>
+
+                    <a class="btn btn-outline-success" href="/export?from_date={{ from_date }}&to_date={{ to_date }}">
+                        Xuất Excel
+                    </a>
+                </div>
+
+            </div>
+
+            <div class="table-responsive d-none d-md-block">
+                <table class="table table-bordered table-hover align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            <th style="width: 60px;" class="text-center">
+                                <input type="checkbox" id="checkAll">
+                            </th>
+                            <th>ID</th>
+                            <th>Mã nhân viên</th>
+                            <th>Ngày YC</th>
+                            <th>Loại hỗ trợ</th>
+                            <th>Mô tả lỗi</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for r in rows %}
+                        <tr>
+                            <td class="text-center">
+                                <input type="checkbox" value="{{ r.id }}" class="select-issue">
+                            </td>
+
+                            <td>{{ r.id }}</td>
+                            <td>{{ r.employee_id }}</td>
+                            <td>{{ r.request_date }}</td>
+                            <td>{{ r.reason_name }}</td>
+                            <td>{{ r.description or "" }}</td>
+                            <td>
+                                <span class="badge bg-warning text-dark">Mới</span>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center text-muted">
+                                Không có dữ liệu chờ xử lý
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+            <div class="d-block d-md-none">
+                {% for r in rows %}
+                <label class="mobile-result-card mb-3 d-block mobile-select-card">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div class="d-flex align-items-center gap-2">
+                            <input type="checkbox" value="{{ r.id }}" class="select-issue mobile-check">
+                            <div>
+                                <div class="mobile-card-title">ID #{{ r.id }}</div>
+                                <div class="mobile-card-subtitle">{{ r.employee_id }}</div>
+                            </div>
+                        </div>
+
+                        <span class="badge bg-warning text-dark">Mới</span>
+                    </div>
+
+                    <div class="mobile-row">
+                        <span class="mobile-label">Ngày YC</span>
+                        <span class="mobile-value">{{ r.request_date }}</span>
+                    </div>
+
+                    <div class="mobile-row">
+                        <span class="mobile-label">Loại hỗ trợ</span>
+                        <span class="mobile-value">{{ r.reason_name }}</span>
+                    </div>
+
+                    <div class="mobile-row">
+                        <span class="mobile-label">Mô tả lỗi</span>
+                        <span class="mobile-value">{{ r.description or "" }}</span>
+                    </div>
+                </label>
+                {% else %}
+                <div class="text-center text-muted py-3">
+                    Không có dữ liệu chờ xử lý
+                </div>
+                {% endfor %}
+            </div>
+
+        </form>
+
+    </div>
+
+    <div class="tab-pane fade {% if active_tab == 'search' %}show active{% endif %}" id="search-pane" role="tabpanel">
+
+        <h5 class="mb-3">Tra cứu danh sách hỗ trợ</h5>
+
+        <form method="get" class="card card-body mb-3 shadow-sm">
+            <input type="hidden" name="tab" value="search">
+
+            <div class="row g-3 align-items-end">
+
+                <div class="col-12 col-md-3">
+                    <label class="form-label">Từ ngày <span class="text-danger">*</span></label>
+                    <input type="date" name="search_from_date" class="form-control" value="{{ search_from_date }}"
+                        required>
+                </div>
+
+                <div class="col-12 col-md-3">
+                    <label class="form-label">Đến ngày <span class="text-danger">*</span></label>
+                    <input type="date" name="search_to_date" class="form-control" value="{{ search_to_date }}" required>
+                </div>
+
+                <div class="col-12 col-md-3">
+                    <label class="form-label">Loại hỗ trợ</label>
+                    <select name="search_reason_id" class="form-select">
+                        <option value="all" {% if search_reason_id=="all" %}selected{% endif %}>
+                            Tất cả
+                        </option>
+
+                        {% for item in reasons %}
+                        <option value="{{ item.id }}" {% if search_reason_id|string==item.id|string %}selected{% endif
+                            %}>
+                            {{ item.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-3">
+                    <label class="form-label">Trạng thái</label>
+                    <select name="search_status_id" class="form-select">
+                        <option value="all" {% if search_status_id=="all" %}selected{% endif %}>
+                            Tất cả
+                        </option>
+
+                        {% for item in statuses %}
+                        <option value="{{ item.id }}" {% if search_status_id|string==item.id|string %}selected{% endif
+                            %}>
+                            {{ item.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-12 d-flex justify-content-end gap-2 flex-wrap">
+                    <button type="submit" class="btn btn-primary">
+                        Tìm
+                    </button>
+
+                    <a href="/report?tab=search" class="btn btn-outline-secondary">
+                        Làm mới
+                    </a>
+                </div>
+
+            </div>
+        </form>
+
+        <div class="table-responsive d-none d-md-block">
             <table class="table table-bordered table-hover align-middle">
                 <thead class="table-dark">
                     <tr>
                         <th>ID</th>
-                        <th>Mã NV</th>
-                        <th>Ngày yêu cầu</th>
-                        <th>Lý do lỗi</th>
-                        <th>Mô tả lỗi</th>
-                        <th>Ngày hoàn thành</th>
+                        <th>Mã nhân viên</th>
+                        <th>Ngày YC</th>
+                        <th>Số phút HT</th>
+                        <th>Loại hỗ trợ</th>
                         <th>Trạng thái</th>
-                        <th>Số phút</th>
-                        <th>Thao tác</th>
                     </tr>
                 </thead>
 
                 <tbody>
-                    {% for r in rows %}
+                    {% for r in search_rows %}
                     <tr>
                         <td>{{ r.id }}</td>
                         <td>{{ r.employee_id }}</td>
                         <td>{{ r.request_date }}</td>
-                        <td>{{ r.reason }}</td>
-                        <td>{{ r.description or "" }}</td>
-                        <td>{{ r.completed_date or "" }}</td>
+                        <td>{{ r.support_minutes or 0 }}P</td>
+                        <td>{{ r.reason_name }}</td>
                         <td>
-                            {% if r.status == "New" %}
-                                <span class="badge bg-warning text-dark">New</span>
-                            {% elif r.status == "Done" %}
-                                <span class="badge bg-success">Done</span>
+                            {% if r.status_id == 1 %}
+                            <span class="badge bg-warning text-dark">Mới</span>
+                            {% elif r.status_id == 2 %}
+                            <span class="badge bg-success">Hoàn thành</span>
                             {% else %}
-                                <span class="badge bg-danger">Reject</span>
+                            <span class="badge bg-danger">Hủy</span>
                             {% endif %}
-                        </td>
-                        <td>{{ r.support_minutes or "" }}</td>
-                        <td>
-                            <form method="post" action="/status/{{ r.id }}" class="d-flex gap-1 flex-wrap">
-
-                                <button name="status" value="Done" class="btn btn-sm btn-success">
-                                    Done
-                                </button>
-
-                                <button name="status" value="Reject" class="btn btn-sm btn-danger">
-                                    Reject
-                                </button>
-
-                                <button name="status" value="New" class="btn btn-sm btn-secondary">
-                                    New
-                                </button>
-
-                            </form>
                         </td>
                     </tr>
                     {% else %}
                     <tr>
-                        <td colspan="9" class="text-center text-muted">
+                        <td colspan="6" class="text-center text-muted">
                             Không có dữ liệu
                         </td>
                     </tr>
@@ -299,17 +622,58 @@
             </table>
         </div>
 
-    </div>
+        <div class="d-block d-md-none">
+            {% for r in search_rows %}
+            <div class="mobile-result-card mb-3">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div>
+                        <div class="mobile-card-title">ID #{{ r.id }}</div>
+                        <div class="mobile-card-subtitle">{{ r.employee_id }}</div>
+                    </div>
 
+                    <div>
+                        {% if r.status_id == 1 %}
+                        <span class="badge bg-warning text-dark">Mới</span>
+                        {% elif r.status_id == 2 %}
+                        <span class="badge bg-success">Hoàn thành</span>
+                        {% else %}
+                        <span class="badge bg-danger">Hủy</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="mobile-row">
+                    <span class="mobile-label">Ngày YC</span>
+                    <span class="mobile-value">{{ r.request_date }}</span>
+                </div>
+
+                <div class="mobile-row">
+                    <span class="mobile-label">Số phút HT</span>
+                    <span class="mobile-value">{{ r.support_minutes or 0 }}P</span>
+                </div>
+
+                <div class="mobile-row">
+                    <span class="mobile-label">Loại hỗ trợ</span>
+                    <span class="mobile-value">{{ r.reason_name }}</span>
+                </div>
+            </div>
+            {% else %}
+            <div class="text-center text-muted py-3">
+                Không có dữ liệu
+            </div>
+            {% endfor %}
+        </div>
+
+    </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <script>
-    const chartByDay = {{ chart_by_day|safe }};
-    const chartByReason = {{ chart_by_reason|safe }};
-    const chartByStatus = {{ chart_by_status|safe }};
-    const chartMinutesByDay = {{ chart_minutes_by_day|safe }};
+    const chartByDay = {{ chart_by_day| safe }};
+    const chartByReason = {{ chart_by_reason| safe }};
+    const chartByStatus = {{ chart_by_status| safe }};
+    const chartMinutesByDay = {{ chart_minutes_by_day| safe }};
 
     function noDataPlugin(message) {
         return {
@@ -424,6 +788,114 @@
             chart4.resize();
         });
     });
+</script>
+
+<script>
+    const checkAll = document.getElementById("checkAll");
+    const mobileCheckAll = document.getElementById("mobileCheckAll");
+    const btnComplete = document.getElementById("btnComplete");
+    const btnReject = document.getElementById("btnReject");
+    const bulkActionForm = document.getElementById("bulkActionForm");
+    const selectedIdsContainer = document.getElementById("selectedIdsContainer");
+
+    function getVisibleIssueChecks() {
+        return Array.from(document.querySelectorAll(".select-issue")).filter(input => {
+            return input.offsetParent !== null;
+        });
+    }
+
+    function updateBulkButtons() {
+        const visibleChecks = getVisibleIssueChecks();
+        const checkedCount = visibleChecks.filter(item => item.checked).length;
+        const hasChecked = checkedCount > 0;
+
+        if (btnComplete) btnComplete.disabled = !hasChecked;
+        if (btnReject) btnReject.disabled = !hasChecked;
+
+        const allChecked = visibleChecks.length > 0 && checkedCount === visibleChecks.length;
+
+        if (checkAll && checkAll.offsetParent !== null) {
+            checkAll.checked = allChecked;
+        }
+
+        if (mobileCheckAll && mobileCheckAll.offsetParent !== null) {
+            mobileCheckAll.checked = allChecked;
+        }
+    }
+
+    function updateMobileCardState() {
+        document.querySelectorAll(".mobile-select-card").forEach(card => {
+            const checkbox = card.querySelector(".select-issue");
+            if (checkbox && checkbox.checked) {
+                card.classList.add("selected");
+            } else {
+                card.classList.remove("selected");
+            }
+        });
+    }
+
+    if (checkAll) {
+        checkAll.addEventListener("change", function () {
+            getVisibleIssueChecks().forEach(item => {
+                item.checked = checkAll.checked;
+            });
+
+            updateBulkButtons();
+            updateMobileCardState();
+        });
+    }
+
+    if (mobileCheckAll) {
+        mobileCheckAll.addEventListener("change", function () {
+            getVisibleIssueChecks().forEach(item => {
+                item.checked = mobileCheckAll.checked;
+            });
+
+            updateBulkButtons();
+            updateMobileCardState();
+        });
+    }
+
+    document.querySelectorAll(".select-issue").forEach(item => {
+        item.addEventListener("change", function () {
+            const visibleChecks = getVisibleIssueChecks();
+            const checked = visibleChecks.filter(item => item.checked).length;
+
+            const allChecked = visibleChecks.length > 0 && checked === visibleChecks.length;
+
+            if (checkAll) {
+                checkAll.checked = allChecked;
+            }
+
+            if (mobileCheckAll) {
+                mobileCheckAll.checked = allChecked;
+            }
+            updateBulkButtons();
+            updateMobileCardState();
+        });
+    });
+
+    if (bulkActionForm) {
+        bulkActionForm.addEventListener("submit", function () {
+            if (selectedIdsContainer) {
+                selectedIdsContainer.innerHTML = "";
+
+                const selectedIds = [...new Set(
+                    getVisibleIssueChecks()
+                        .filter(item => item.checked)
+                        .map(item => item.value)
+                )];
+
+                selectedIds.forEach(id => {
+                    const hiddenInput = document.createElement("input");
+                    hiddenInput.type = "hidden";
+                    hiddenInput.name = "selected_ids";
+                    hiddenInput.value = id;
+                    selectedIdsContainer.appendChild(hiddenInput);
+                });
+            }
+        });
+    }
 </script>
 
 {% endblock %}
