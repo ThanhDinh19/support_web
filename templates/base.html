@@ -248,6 +248,77 @@
                 margin-left: 0;
             }
         }
+
+        .notification-bell {
+            position: relative;
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 22px;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s ease;
+        }
+
+        .notification-bell:hover {
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: 3px;
+            right: 2px;
+            min-width: 20px;
+            height: 20px;
+            padding: 0 5px;
+            border-radius: 999px;
+            background: #dc3545;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+
+        .notification-bell.has-new {
+            animation: bell-shake 0.8s ease;
+        }
+
+        @keyframes bell-shake {
+            0% {
+                transform: rotate(0);
+            }
+
+            15% {
+                transform: rotate(12deg);
+            }
+
+            30% {
+                transform: rotate(-12deg);
+            }
+
+            45% {
+                transform: rotate(8deg);
+            }
+
+            60% {
+                transform: rotate(-8deg);
+            }
+
+            75% {
+                transform: rotate(4deg);
+            }
+
+            100% {
+                transform: rotate(0);
+            }
+        }
     </style>
 
     {% block extra_css %}{% endblock %}
@@ -307,7 +378,15 @@
                 <button class="menu-toggle" id="menuToggle">
                     <i class="bi bi-list"></i>
                 </button>
+
                 <h1 class="topbar-title">Support Web</h1>
+
+                <div class="ms-auto d-flex align-items-center">
+                    <a href="/report?tab=detail" class="notification-bell" title="Yêu cầu hỗ trợ mới">
+                        <i class="bi bi-bell"></i>
+                        <span id="newRequestBadge" class="notification-badge d-none">0</span>
+                    </a>
+                </div>
             </header>
 
             <main class="page-body">
@@ -391,6 +470,55 @@
                 }
             });
         });
+    </script>
+
+    <script>
+        const newRequestBadge = document.getElementById("newRequestBadge");
+        const notificationBell = document.querySelector(".notification-bell");
+
+        let previousNewRequestCount = null;
+
+        async function loadNewRequestCount() {
+            try {
+                const response = await fetch("/api/new-request-count", {
+                    cache: "no-store"
+                });
+
+                if (!response.ok) return;
+
+                const data = await response.json();
+                const totalNew = Number(data.total_new || 0);
+
+                if (!newRequestBadge) return;
+
+                if (totalNew > 0) {
+                    newRequestBadge.textContent = totalNew > 99 ? "99+" : totalNew;
+                    newRequestBadge.classList.remove("d-none");
+                } else {
+                    newRequestBadge.textContent = "0";
+                    newRequestBadge.classList.add("d-none");
+                }
+
+                if (
+                    previousNewRequestCount !== null &&
+                    totalNew > previousNewRequestCount &&
+                    notificationBell
+                ) {
+                    notificationBell.classList.remove("has-new");
+                    void notificationBell.offsetWidth;
+                    notificationBell.classList.add("has-new");
+                }
+
+                previousNewRequestCount = totalNew;
+
+            } catch (error) {
+                console.log("Không lấy được số yêu cầu mới:", error);
+            }
+        }
+
+        loadNewRequestCount();
+
+        setInterval(loadNewRequestCount, 10000);
     </script>
 
     {% block extra_js %}{% endblock %}

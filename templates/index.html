@@ -2,31 +2,125 @@
 
 {% block content %}
 
-<div class="row justify-content-center">
-    <div class="col-12 col-md-8 col-lg-6">
+<style>
+    .page-body {
+        padding: 0 !important;
+    }
 
-        <div class="card shadow-sm">
-            <div class="card-body text-center">
+    .home-full {
+        min-height: calc(100vh - 60px);
+        width: 100%;
+        overflow: hidden;
+        position: relative;
+        background-image:
+            linear-gradient(rgba(15, 23, 42, 0.45), rgba(15, 23, 42, 0.55)),
+            url("{{ url_for('static', filename='images/home-banner.jpg') }}");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 32px 20px;
+    }
 
-                <h4 class="mb-4">Menu</h4>
+    .home-overlay {
+        width: 100%;
+        max-width: 760px;
+    }
+
+    .home-title-box {
+        text-align: center;
+        color: #fff;
+        margin-bottom: 24px;
+        text-shadow: 0 2px 10px rgba(0,0,0,0.45);
+    }
+
+    .home-title-box h1 {
+        font-size: 46px;
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+
+    .home-title-box p {
+        font-size: 20px;
+        margin-bottom: 0;
+    }
+
+  .menu-card {
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.45);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.22);
+}
+
+    .menu-btn {
+        height: 60px;
+        font-size: 18px;
+        font-weight: 600;
+        border-radius: 12px;
+    }
+
+    @media (max-width: 768px) {
+        .home-full {
+            min-height: calc(100vh - 60px);
+            padding: 18px 14px;
+        }
+
+        .home-title-box {
+            margin-bottom: 18px;
+        }
+
+        .home-title-box h1 {
+            font-size: 30px;
+        }
+
+        .home-title-box p {
+            font-size: 15px;
+        }
+
+        .menu-card .card-body {
+            padding: 20px !important;
+        }
+
+        .menu-btn {
+            height: 52px;
+            font-size: 16px;
+        }
+    }
+</style>
+
+<div class="home-full">
+    <div class="home-overlay">
+        <div class="home-title-box">
+            <h1>Support Web</h1>
+            <p>Hệ thống ghi nhận và theo dõi yêu cầu hỗ trợ nội bộ</p>
+        </div>
+
+        <div class="card menu-card">
+            <div class="card-body p-4">
+                <h2 class="text-center mb-4">Menu</h2>
 
                 <div class="d-grid gap-3">
-                    <a href="/support" class="btn btn-primary btn-lg">
+                    <a href="/support" class="btn btn-primary menu-btn d-flex align-items-center justify-content-center">
+                        <i class="bi bi-headset me-2"></i>
                         Gọi hỗ trợ
                     </a>
 
-                    <a href="/report" class="btn btn-success btn-lg">
+                    <a href="/report?tab=chart" class="btn btn-success menu-btn d-flex align-items-center justify-content-center">
+                        <i class="bi bi-bar-chart me-2"></i>
                         Báo cáo hao phí thời gian hỗ trợ
                     </a>
 
-                    <a href="/qr" class="btn btn-warning btn-lg">
+                    <a href="/qr" class="btn btn-warning menu-btn d-flex align-items-center justify-content-center">
+                        <i class="bi bi-qr-code me-2"></i>
                         Tạo QR gọi hỗ trợ
                     </a>
                 </div>
-
             </div>
         </div>
-
     </div>
 </div>
 

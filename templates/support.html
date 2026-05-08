@@ -17,8 +17,18 @@
                             Mã nhân viên <span class="text-danger">*</span>
                         </label>
 
-                        <input type="text" name="employee_id" class="form-control form-control-lg" maxlength="30"
-                            placeholder="Nhập mã nhân viên" required>
+                        <!-- <input type="text" name="employee_id" class="form-control form-control-lg" 
+                            maxlength="6"
+                            minlength="6" pattern="[0-9]{6}" inputmode="numeric" autocomplete="off"
+                            placeholder="Nhập 6 số mã nhân viên" title="Mã nhân viên bắt buộc gồm đúng 6 chữ số"
+                            required oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6);"> -->
+
+                        <!-- DatLQ: 06/05/2026 Tạm thời bỏ ra cho nhập do nhiều mnv kiểu khác-->
+                        <input type="text" name="employee_id" class="form-control form-control-lg" inputmode="numeric"
+                            pattern="[0-9]+" autocomplete="off" placeholder="Nhập mã nhân viên"
+                            title="Mã nhân viên chỉ được nhập số" required
+                            oninput="this.value = this.value.replace(/[^0-9]/g, '');">
+
                     </div>
 
                     <div class="mb-3">

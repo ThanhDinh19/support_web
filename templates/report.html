@@ -168,6 +168,74 @@
             grid-column: 1 / 3;
         }
     }
+
+
+
+    .reason-filter-col {
+        min-width: 320px;
+    }
+
+    .reason-dropdown-wrap {
+        width: 100%;
+        position: relative;
+    }
+
+    .reason-dropdown-btn {
+        width: 100%;
+        min-height: 37px;
+        text-align: left;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        padding-right: 36px;
+        position: relative;
+    }
+
+    .reason-dropdown-btn::after {
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+    .reason-dropdown-menu {
+        display: none;
+        position: absolute;
+        top: calc(100% + 4px);
+        left: 0;
+        z-index: 3000;
+        min-width: 420px;
+        max-width: 560px;
+        max-height: 320px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 8px;
+        background: #fff;
+        border: 1px solid #dee2e6;
+        border-radius: 10px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    }
+
+    .reason-dropdown-wrap.show .reason-dropdown-menu {
+        display: block;
+    }
+
+    .reason-dropdown-menu .dropdown-item {
+        white-space: normal;
+        line-height: 1.35;
+        cursor: pointer;
+        border-radius: 8px;
+        padding: 8px 10px;
+    }
+
+    .reason-dropdown-menu .dropdown-item:hover {
+        background: #f1f5f9;
+    }
+
+    .reason-dropdown-menu .dropdown-item span {
+        display: inline-block;
+        word-break: break-word;
+    }
 </style>
 
 <h4 class="mb-3">Báo cáo hao phí thời gian hỗ trợ</h4>
@@ -203,27 +271,106 @@
 
     <div class="tab-pane fade {% if active_tab == 'chart' %}show active{% endif %}" id="chart-pane" role="tabpanel">
 
-        <form method="get" class="card card-body mb-3 shadow-sm">
+        <form method="get" class="card card-body mb-3 shadow-sm" id="chartFilterForm">
             <input type="hidden" name="tab" value="chart">
 
             <div class="row g-3 align-items-end">
 
-                <div class="col-12 col-md-4">
+                <div class="col-12 col-md-2">
+                    <label class="form-label">Năm</label>
+                    <select name="chart_year" id="chartYear" class="form-select">
+                        {% for y in year_options %}
+                        <option value="{{ y }}" {% if chart_year|string==y|string %}selected{% endif %}>
+                            {{ y }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-2">
+                    <label class="form-label">Tháng</label>
+                    <select name="chart_month" id="chartMonth" class="form-select">
+                        <option value="all" {% if chart_month=="all" %}selected{% endif %}>
+                            Tất cả
+                        </option>
+
+                        {% for m in range(1, 13) %}
+                        <option value="{{ m }}" {% if chart_month|string==m|string %}selected{% endif %}>
+                            Tháng {{ m }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-2">
+                    <label class="form-label">Tuần</label>
+                    <select name="chart_week" id="chartWeek" class="form-select" {% if chart_month=="all" %}disabled{%
+                        endif %}>
+                        <option value="all" {% if chart_week=="all" %}selected{% endif %}>
+                            Tất cả
+                        </option>
+
+                        {% for w in week_options %}
+                        <option value="{{ w.value }}" {% if chart_week|string==w.value|string %}selected{% endif %}>
+                            {{ w.label }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-2">
                     <label class="form-label">Từ ngày</label>
-                    <input type="date" name="from_date" class="form-control" value="{{ from_date }}">
+                    <input type="date" name="chart_from_date" id="chartFromDate" class="form-control"
+                        value="{{ chart_from_date }}">
                 </div>
 
-                <div class="col-12 col-md-4">
+                <div class="col-12 col-md-2">
                     <label class="form-label">Đến ngày</label>
-                    <input type="date" name="to_date" class="form-control" value="{{ to_date }}">
+                    <input type="date" name="chart_to_date" id="chartToDate" class="form-control"
+                        value="{{ chart_to_date }}">
                 </div>
 
-                <div class="col-12 col-md-4 d-grid gap-2 d-md-flex">
+                <div class="col-12 col-md-3 reason-filter-col">
+                    <label class="form-label">Loại hỗ trợ</label>
+                    <input type="hidden" name="chart_reason_ids" id="chartReasonIds"
+                        value="{{ chart_reason_ids or 'all' }}">
+
+                    <div class="dropdown reason-dropdown-wrap">
+                        <button class="btn btn-outline-secondary dropdown-toggle reason-dropdown-btn reason-toggle-btn"
+                            type="button" id="chartReasonButton">
+                            Tất cả
+                        </button>
+
+                        <div class="dropdown-menu reason-dropdown-menu">
+                            <label class="dropdown-item d-flex align-items-start gap-2">
+                                <input type="checkbox" class="form-check-input reason-all-check mt-1"
+                                    data-hidden-id="chartReasonIds" data-button-id="chartReasonButton" value="all" {% if
+                                    not chart_reason_selected_ids %}checked{% endif %}>
+                                <span>Tất cả</span>
+                            </label>
+
+                            <div class="dropdown-divider"></div>
+
+                            {% for item in reasons %}
+                            <label class="dropdown-item d-flex align-items-start gap-2">
+                                <input type="checkbox" class="form-check-input reason-multi-check mt-1"
+                                    data-hidden-id="chartReasonIds" data-button-id="chartReasonButton"
+                                    value="{{ item.id }}" data-label="{{ item.name }}" {% if item.id|string in
+                                    chart_reason_selected_ids %}checked{% endif %}>
+                                <span>{{ item.name }}</span>
+                            </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-2 d-grid gap-2">
                     <button type="submit" class="btn btn-primary">
                         Lọc
                     </button>
 
-                    <a class="btn btn-success" href="/export?from_date={{ from_date }}&to_date={{ to_date }}">
+                    <a class="btn btn-success"
+                        href="/export?from_date={{ chart_from_date }}&to_date={{ chart_to_date }}&reason_ids={{ chart_reason_ids or 'all' }}">
                         Xuất Excel
                     </a>
                 </div>
@@ -344,34 +491,90 @@
         <form method="get" class="card card-body mb-3 shadow-sm">
             <input type="hidden" name="tab" value="detail">
 
+            {% set detail_year = request.args.get('detail_year', detail_from_date[:4]) %}
+            {% set detail_month = request.args.get('detail_month', 'all') %}
+            {% set detail_week = request.args.get('detail_week', 'all') %}
+
             <div class="row g-3 align-items-end">
 
-                <div class="col-12 col-md-3">
-                    <label class="form-label">Từ ngày <span class="text-danger">*</span></label>
-                    <input type="date" name="from_date" class="form-control" value="{{ from_date }}" required>
-                </div>
-
-                <div class="col-12 col-md-3">
-                    <label class="form-label">Đến ngày <span class="text-danger">*</span></label>
-                    <input type="date" name="to_date" class="form-control" value="{{ to_date }}" required>
-                </div>
-
-                <div class="col-12 col-md-3">
-                    <label class="form-label">Loại hỗ trợ</label>
-                    <select name="reason_id" class="form-select">
-                        <option value="all" {% if reason_id=="all" %}selected{% endif %}>
-                            Tất cả
-                        </option>
-
-                        {% for item in reasons %}
-                        <option value="{{ item.id }}" {% if reason_id|string==item.id|string %}selected{% endif %}>
-                            {{ item.name }}
+                <div class="col-12 col-md-2">
+                    <label class="form-label">Năm</label>
+                    <select name="detail_year" id="detailYear" class="form-select">
+                        {% for y in range((detail_year|int) - 3, (detail_year|int) + 3) %}
+                        <option value="{{ y }}" {% if detail_year|string==y|string %}selected{% endif %}>
+                            {{ y }}
                         </option>
                         {% endfor %}
                     </select>
                 </div>
 
-                <div class="col-12 col-md-3">
+                <div class="col-12 col-md-2">
+                    <label class="form-label">Tháng</label>
+                    <select name="detail_month" id="detailMonth" class="form-select">
+                        <option value="all" {% if detail_month=="all" %}selected{% endif %}>Tất cả</option>
+                        {% for m in range(1, 13) %}
+                        <option value="{{ m }}" {% if detail_month|string==m|string %}selected{% endif %}>
+                            Tháng {{ m }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-2">
+                    <label class="form-label">Tuần</label>
+                    <select name="detail_week" id="detailWeek" class="form-select"
+                        data-selected-week="{{ detail_week }}" {% if detail_month=="all" %}disabled{% endif %}>
+                        <option value="all">Tất cả</option>
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-2">
+                    <label class="form-label">Từ ngày <span class="text-danger">*</span></label>
+                    <input type="date" name="detail_from_date" id="detailFromDate" class="form-control"
+                        value="{{ detail_from_date }}" required>
+                </div>
+
+                <div class="col-12 col-md-2">
+                    <label class="form-label">Đến ngày <span class="text-danger">*</span></label>
+                    <input type="date" name="detail_to_date" id="detailToDate" class="form-control"
+                        value="{{ detail_to_date }}" required>
+                </div>
+
+                <div class="col-12 col-md-3 reason-filter-col">
+                    <label class="form-label">Loại hỗ trợ</label>
+                    <input type="hidden" name="detail_reason_ids" id="detailReasonIds"
+                        value="{{ detail_reason_ids or 'all' }}">
+
+                    <div class="dropdown reason-dropdown-wrap">
+                        <button class="btn btn-outline-secondary dropdown-toggle reason-dropdown-btn reason-toggle-btn"
+                            type="button" id="detailReasonButton">
+                            Tất cả
+                        </button>
+
+                        <div class="dropdown-menu reason-dropdown-menu">
+                            <label class="dropdown-item d-flex align-items-start gap-2">
+                                <input type="checkbox" class="form-check-input reason-all-check mt-1"
+                                    data-hidden-id="detailReasonIds" data-button-id="detailReasonButton" value="all" {%
+                                    if not detail_reason_selected_ids %}checked{% endif %}>
+                                <span>Tất cả</span>
+                            </label>
+
+                            <div class="dropdown-divider"></div>
+
+                            {% for item in reasons %}
+                            <label class="dropdown-item d-flex align-items-start gap-2">
+                                <input type="checkbox" class="form-check-input reason-multi-check mt-1"
+                                    data-hidden-id="detailReasonIds" data-button-id="detailReasonButton"
+                                    value="{{ item.id }}" data-label="{{ item.name }}" {% if item.id|string in
+                                    detail_reason_selected_ids %}checked{% endif %}>
+                                <span>{{ item.name }}</span>
+                            </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-4">
                     <label class="form-label">Mã nhân viên</label>
                     <input type="text" name="employee_id" class="form-control" value="{{ employee_id or '' }}"
                         placeholder="Nhập mã NV">
@@ -381,10 +584,10 @@
                     <button type="submit" class="btn btn-primary">
                         Lọc
                     </button>
-
+                    <!-- 
                     <a href="/report?tab=detail" class="btn btn-outline-secondary">
                         Làm mới
-                    </a>
+                    </a> -->
                 </div>
 
             </div>
@@ -393,17 +596,21 @@
         <form method="post" action="/bulk-status" id="bulkActionForm">
 
             <input type="hidden" name="tab" value="detail">
-            <input type="hidden" name="from_date" value="{{ from_date }}">
-            <input type="hidden" name="to_date" value="{{ to_date }}">
-            <input type="hidden" name="reason_id" value="{{ reason_id }}">
+            <input type="hidden" name="detail_from_date" value="{{ detail_from_date }}">
+            <input type="hidden" name="detail_to_date" value="{{ detail_to_date }}">
+            <input type="hidden" name="detail_reason_ids" value="{{ detail_reason_ids or 'all' }}">
             <input type="hidden" name="employee_id" value="{{ employee_id or '' }}">
+
+            <input type="hidden" name="actual_issue" id="actualIssueInput">
+            <input type="hidden" name="solution" id="solutionInput">
+
             <div id="selectedIdsContainer"></div>
 
             <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2 detail-action-bar">
 
                 <div>
                     <div class="text-muted mb-2">
-                        Chỉ hiển thị các yêu cầu có trạng thái <strong>Mới</strong>.
+                        Chỉ hiển thị các yêu cầu có trạng thái <strong>Mới</strong> và <strong>Đang thực hiện</strong>.
                     </div>
 
                     <label class="d-inline-flex d-md-none align-items-center gap-2">
@@ -413,16 +620,22 @@
                 </div>
 
                 <div class="d-flex gap-2 action-buttons">
-                    <button type="submit" name="action" value="complete" class="btn btn-success" id="btnComplete"
+                    <button type="button" name="action" value="complete" class="btn btn-success" id="btnComplete"
                         disabled>
                         Hoàn thành
+                    </button>
+
+                    <button type="submit" name="action" value="in_progress" class="btn btn-primary" id="btnInProgress"
+                        disabled>
+                        Đang thực hiện
                     </button>
 
                     <button type="submit" name="action" value="reject" class="btn btn-danger" id="btnReject" disabled>
                         Hủy
                     </button>
 
-                    <a class="btn btn-outline-success" href="/export?from_date={{ from_date }}&to_date={{ to_date }}">
+                    <a class="btn btn-outline-success"
+                        href="/export?from_date={{ detail_from_date }}&to_date={{ detail_to_date }}&reason_ids={{ detail_reason_ids or 'all' }}">
                         Xuất Excel
                     </a>
                 </div>
@@ -458,7 +671,11 @@
                             <td>{{ r.reason_name }}</td>
                             <td>{{ r.description or "" }}</td>
                             <td>
+                                {% if r.status_id == 1 %}
                                 <span class="badge bg-warning text-dark">Mới</span>
+                                {% elif r.status_id == 4 %}
+                                <span class="badge bg-primary">Đang thực hiện</span>
+                                {% endif %}
                             </td>
                         </tr>
                         {% else %}
@@ -485,7 +702,11 @@
                             </div>
                         </div>
 
+                        {% if r.status_id == 1 %}
                         <span class="badge bg-warning text-dark">Mới</span>
+                        {% elif r.status_id == 4 %}
+                        <span class="badge bg-primary">Đang thực hiện</span>
+                        {% endif %}
                     </div>
 
                     <div class="mobile-row">
@@ -521,33 +742,87 @@
         <form method="get" class="card card-body mb-3 shadow-sm">
             <input type="hidden" name="tab" value="search">
 
+            {% set search_year = request.args.get('search_year', search_from_date[:4]) %}
+            {% set search_month = request.args.get('search_month', 'all') %}
+            {% set search_week = request.args.get('search_week', 'all') %}
+
             <div class="row g-3 align-items-end">
 
-                <div class="col-12 col-md-3">
-                    <label class="form-label">Từ ngày <span class="text-danger">*</span></label>
-                    <input type="date" name="search_from_date" class="form-control" value="{{ search_from_date }}"
-                        required>
-                </div>
-
-                <div class="col-12 col-md-3">
-                    <label class="form-label">Đến ngày <span class="text-danger">*</span></label>
-                    <input type="date" name="search_to_date" class="form-control" value="{{ search_to_date }}" required>
-                </div>
-
-                <div class="col-12 col-md-3">
-                    <label class="form-label">Loại hỗ trợ</label>
-                    <select name="search_reason_id" class="form-select">
-                        <option value="all" {% if search_reason_id=="all" %}selected{% endif %}>
-                            Tất cả
-                        </option>
-
-                        {% for item in reasons %}
-                        <option value="{{ item.id }}" {% if search_reason_id|string==item.id|string %}selected{% endif
-                            %}>
-                            {{ item.name }}
+                <div class="col-12 col-md-2">
+                    <label class="form-label">Năm</label>
+                    <select name="search_year" id="searchYear" class="form-select">
+                        {% for y in range((search_year|int) - 3, (search_year|int) + 3) %}
+                        <option value="{{ y }}" {% if search_year|string==y|string %}selected{% endif %}>
+                            {{ y }}
                         </option>
                         {% endfor %}
                     </select>
+                </div>
+
+                <div class="col-12 col-md-2">
+                    <label class="form-label">Tháng</label>
+                    <select name="search_month" id="searchMonth" class="form-select">
+                        <option value="all" {% if search_month=="all" %}selected{% endif %}>Tất cả</option>
+                        {% for m in range(1, 13) %}
+                        <option value="{{ m }}" {% if search_month|string==m|string %}selected{% endif %}>
+                            Tháng {{ m }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-2">
+                    <label class="form-label">Tuần</label>
+                    <select name="search_week" id="searchWeek" class="form-select"
+                        data-selected-week="{{ search_week }}" {% if search_month=="all" %}disabled{% endif %}>
+                        <option value="all">Tất cả</option>
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-2">
+                    <label class="form-label">Từ ngày <span class="text-danger">*</span></label>
+                    <input type="date" name="search_from_date" id="searchFromDate" class="form-control"
+                        value="{{ search_from_date }}" required>
+                </div>
+
+                <div class="col-12 col-md-2">
+                    <label class="form-label">Đến ngày <span class="text-danger">*</span></label>
+                    <input type="date" name="search_to_date" id="searchToDate" class="form-control"
+                        value="{{ search_to_date }}" required>
+                </div>
+
+                <div class="col-12 col-md-3 reason-filter-col">
+                    <label class="form-label">Loại hỗ trợ</label>
+                    <input type="hidden" name="search_reason_ids" id="searchReasonIds"
+                        value="{{ search_reason_ids or 'all' }}">
+
+                    <div class="dropdown reason-dropdown-wrap">
+                        <button class="btn btn-outline-secondary dropdown-toggle reason-dropdown-btn reason-toggle-btn"
+                            type="button" id="searchReasonButton">
+                            Tất cả
+                        </button>
+
+                        <div class="dropdown-menu reason-dropdown-menu">
+                            <label class="dropdown-item d-flex align-items-start gap-2">
+                                <input type="checkbox" class="form-check-input reason-all-check mt-1"
+                                    data-hidden-id="searchReasonIds" data-button-id="searchReasonButton" value="all" {%
+                                    if not search_reason_selected_ids %}checked{% endif %}>
+                                <span>Tất cả</span>
+                            </label>
+
+                            <div class="dropdown-divider"></div>
+
+                            {% for item in reasons %}
+                            <label class="dropdown-item d-flex align-items-start gap-2">
+                                <input type="checkbox" class="form-check-input reason-multi-check mt-1"
+                                    data-hidden-id="searchReasonIds" data-button-id="searchReasonButton"
+                                    value="{{ item.id }}" data-label="{{ item.name }}" {% if item.id|string in
+                                    search_reason_selected_ids %}checked{% endif %}>
+                                <span>{{ item.name }}</span>
+                            </label>
+                            {% endfor %}
+                        </div>
+                    </div>
                 </div>
 
                 <div class="col-12 col-md-3">
@@ -560,7 +835,17 @@
                         {% for item in statuses %}
                         <option value="{{ item.id }}" {% if search_status_id|string==item.id|string %}selected{% endif
                             %}>
+                            {% if item.id == 1 %}
+                            Mới
+                            {% elif item.id == 4 %}
+                            Đang thực hiện
+                            {% elif item.id == 2 %}
+                            Hoàn thành
+                            {% elif item.id == 3 %}
+                            Hủy
+                            {% else %}
                             {{ item.name }}
+                            {% endif %}
                         </option>
                         {% endfor %}
                     </select>
@@ -571,9 +856,9 @@
                         Tìm
                     </button>
 
-                    <a href="/report?tab=search" class="btn btn-outline-secondary">
+                    <!-- <a href="/report?tab=search" class="btn btn-outline-secondary">
                         Làm mới
-                    </a>
+                    </a> -->
                 </div>
 
             </div>
@@ -588,6 +873,9 @@
                         <th>Ngày YC</th>
                         <th>Số phút HT</th>
                         <th>Loại hỗ trợ</th>
+                        <th>Mô tả lỗi</th>
+                        <th>Thực tế lỗi</th>
+                        <th>Hướng xử lý</th>
                         <th>Trạng thái</th>
                     </tr>
                 </thead>
@@ -600,19 +888,24 @@
                         <td>{{ r.request_date }}</td>
                         <td>{{ r.support_minutes or 0 }}P</td>
                         <td>{{ r.reason_name }}</td>
+                        <td>{{ r.description or "" }}</td>
+                        <td>{{ r.actual_issue or "" }}</td>
+                        <td>{{ r.solution or "" }}</td>
                         <td>
                             {% if r.status_id == 1 %}
                             <span class="badge bg-warning text-dark">Mới</span>
+                            {% elif r.status_id == 4 %}
+                            <span class="badge bg-primary">Đang thực hiện</span>
                             {% elif r.status_id == 2 %}
                             <span class="badge bg-success">Hoàn thành</span>
-                            {% else %}
+                            {% elif r.status_id == 3 %}
                             <span class="badge bg-danger">Hủy</span>
                             {% endif %}
                         </td>
                     </tr>
                     {% else %}
                     <tr>
-                        <td colspan="6" class="text-center text-muted">
+                        <td colspan="9" class="text-center text-muted">
                             Không có dữ liệu
                         </td>
                     </tr>
@@ -634,9 +927,11 @@
                     <div>
                         {% if r.status_id == 1 %}
                         <span class="badge bg-warning text-dark">Mới</span>
+                        {% elif r.status_id == 4 %}
+                        <span class="badge bg-primary">Đang thực hiện</span>
                         {% elif r.status_id == 2 %}
                         <span class="badge bg-success">Hoàn thành</span>
-                        {% else %}
+                        {% elif r.status_id == 3 %}
                         <span class="badge bg-danger">Hủy</span>
                         {% endif %}
                     </div>
@@ -656,6 +951,21 @@
                     <span class="mobile-label">Loại hỗ trợ</span>
                     <span class="mobile-value">{{ r.reason_name }}</span>
                 </div>
+
+                <div class="mobile-row">
+                    <span class="mobile-label">Mô tả lỗi</span>
+                    <span class="mobile-value">{{ r.description or "" }}</span>
+                </div>
+
+                <div class="mobile-row">
+                    <span class="mobile-label">Thực tế lỗi</span>
+                    <span class="mobile-value">{{ r.actual_issue or "" }}</span>
+                </div>
+
+                <div class="mobile-row">
+                    <span class="mobile-label">Hướng xử lý</span>
+                    <span class="mobile-value">{{ r.solution or "" }}</span>
+                </div>
             </div>
             {% else %}
             <div class="text-center text-muted py-3">
@@ -667,17 +977,63 @@
     </div>
 </div>
 
+<div class="modal fade" id="completeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Xác nhận hoàn thành hỗ trợ</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">
+                        Thực tế lỗi ghi nhận <span class="text-danger">*</span>
+                    </label>
+                    <textarea id="modalActualIssue" class="form-control" rows="3" maxlength="300"
+                        placeholder="Nhập thực tế lỗi ghi nhận"></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">
+                        Hướng xử lý <span class="text-danger">*</span>
+                    </label>
+                    <textarea id="modalSolution" class="form-control" rows="4" maxlength="500"
+                        placeholder="Nhập hướng xử lý"></textarea>
+                </div>
+
+                <div class="text-muted small">
+                    Nội dung này sẽ được lưu cho tất cả ticket đang được chọn.
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                    Đóng
+                </button>
+
+                <button type="button" class="btn btn-success" id="confirmCompleteBtn">
+                    Lưu hoàn thành
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <script>
-    const chartByDay = {{ chart_by_day| safe }};
+    document.addEventListener("DOMContentLoaded", function () {
+        const chartByDay = {{ chart_by_day| safe }};
     const chartByReason = {{ chart_by_reason| safe }};
     const chartByStatus = {{ chart_by_status| safe }};
     const chartMinutesByDay = {{ chart_minutes_by_day| safe }};
 
     function noDataPlugin(message) {
         return {
-            id: 'noDataPlugin_' + Math.random().toString(36).substring(2),
+            id: "noDataPlugin_" + Math.random().toString(36).substring(2),
             afterDraw(chart) {
                 const datasets = chart.data.datasets || [];
                 const hasData = datasets.some(ds => {
@@ -690,10 +1046,10 @@
                     const height = chart.height;
 
                     ctx.save();
-                    ctx.textAlign = 'center';
-                    ctx.textBaseline = 'middle';
-                    ctx.font = '16px Arial';
-                    ctx.fillStyle = '#6c757d';
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "middle";
+                    ctx.font = "16px Arial";
+                    ctx.fillStyle = "#6c757d";
                     ctx.fillText(message, width / 2, height / 2);
                     ctx.restore();
                 }
@@ -706,17 +1062,17 @@
         maintainAspectRatio: false,
         plugins: {
             legend: {
-                position: 'bottom'
+                position: "bottom"
             }
         }
     };
 
-    const chart1 = new Chart(document.getElementById('chartByDay'), {
-        type: 'bar',
+    const chart1 = new Chart(document.getElementById("chartByDay"), {
+        type: "bar",
         data: {
             labels: chartByDay.map(item => item.label),
             datasets: [{
-                label: 'Số yêu cầu',
+                label: "Số yêu cầu",
                 data: chartByDay.map(item => item.total)
             }]
         },
@@ -731,15 +1087,15 @@
                 }
             }
         },
-        plugins: [noDataPlugin('Không có dữ liệu')]
+        plugins: [noDataPlugin("Không có dữ liệu")]
     });
 
-    const chart2 = new Chart(document.getElementById('chartMinutesByDay'), {
-        type: 'bar',
+    const chart2 = new Chart(document.getElementById("chartMinutesByDay"), {
+        type: "bar",
         data: {
             labels: chartMinutesByDay.map(item => item.label),
             datasets: [{
-                label: 'Tổng phút hỗ trợ',
+                label: "Tổng phút hỗ trợ",
                 data: chartMinutesByDay.map(item => item.total)
             }]
         },
@@ -751,151 +1107,551 @@
                 }
             }
         },
-        plugins: [noDataPlugin('Không có dữ liệu')]
+        plugins: [noDataPlugin("Không có dữ liệu")]
     });
 
-    const chart3 = new Chart(document.getElementById('chartByReason'), {
-        type: 'doughnut',
+    const chart3 = new Chart(document.getElementById("chartByReason"), {
+        type: "doughnut",
         data: {
             labels: chartByReason.map(item => item.label),
             datasets: [{
-                label: 'Số lượng',
+                label: "Số lượng",
                 data: chartByReason.map(item => item.total)
             }]
         },
         options: commonOptions,
-        plugins: [noDataPlugin('Không có dữ liệu')]
+        plugins: [noDataPlugin("Không có dữ liệu")]
     });
 
-    const chart4 = new Chart(document.getElementById('chartByStatus'), {
-        type: 'doughnut',
+    const chart4 = new Chart(document.getElementById("chartByStatus"), {
+        type: "doughnut",
         data: {
             labels: chartByStatus.map(item => item.label),
             datasets: [{
-                label: 'Số lượng',
+                label: "Số lượng",
                 data: chartByStatus.map(item => item.total)
             }]
         },
         options: commonOptions,
-        plugins: [noDataPlugin('Không có dữ liệu')]
+        plugins: [noDataPlugin("Không có dữ liệu")]
     });
 
     document.querySelectorAll('button[data-bs-toggle="tab"]').forEach(tabButton => {
-        tabButton.addEventListener('shown.bs.tab', function () {
+        tabButton.addEventListener("shown.bs.tab", function () {
             chart1.resize();
             chart2.resize();
             chart3.resize();
             chart4.resize();
         });
     });
+});
 </script>
 
 <script>
-    const checkAll = document.getElementById("checkAll");
-    const mobileCheckAll = document.getElementById("mobileCheckAll");
-    const btnComplete = document.getElementById("btnComplete");
-    const btnReject = document.getElementById("btnReject");
-    const bulkActionForm = document.getElementById("bulkActionForm");
-    const selectedIdsContainer = document.getElementById("selectedIdsContainer");
+    document.addEventListener("DOMContentLoaded", function () {
+        const checkAll = document.getElementById("checkAll");
+        const mobileCheckAll = document.getElementById("mobileCheckAll");
 
-    function getVisibleIssueChecks() {
-        return Array.from(document.querySelectorAll(".select-issue")).filter(input => {
-            return input.offsetParent !== null;
-        });
-    }
+        const btnComplete = document.getElementById("btnComplete");
+        const btnInProgress = document.getElementById("btnInProgress");
+        const btnReject = document.getElementById("btnReject");
 
-    function updateBulkButtons() {
-        const visibleChecks = getVisibleIssueChecks();
-        const checkedCount = visibleChecks.filter(item => item.checked).length;
-        const hasChecked = checkedCount > 0;
+        const bulkActionForm = document.getElementById("bulkActionForm");
+        const selectedIdsContainer = document.getElementById("selectedIdsContainer");
 
-        if (btnComplete) btnComplete.disabled = !hasChecked;
-        if (btnReject) btnReject.disabled = !hasChecked;
+        const completeModalEl = document.getElementById("completeModal");
+        const modalActualIssue = document.getElementById("modalActualIssue");
+        const modalSolution = document.getElementById("modalSolution");
+        const actualIssueInput = document.getElementById("actualIssueInput");
+        const solutionInput = document.getElementById("solutionInput");
+        const confirmCompleteBtn = document.getElementById("confirmCompleteBtn");
 
-        const allChecked = visibleChecks.length > 0 && checkedCount === visibleChecks.length;
+        let completeModal = null;
 
-        if (checkAll && checkAll.offsetParent !== null) {
-            checkAll.checked = allChecked;
+        if (completeModalEl && window.bootstrap) {
+            completeModal = new bootstrap.Modal(completeModalEl);
         }
 
-        if (mobileCheckAll && mobileCheckAll.offsetParent !== null) {
-            mobileCheckAll.checked = allChecked;
+        function getVisibleIssueChecks() {
+            return Array.from(document.querySelectorAll(".select-issue")).filter(input => {
+                return input.offsetParent !== null;
+            });
         }
-    }
 
-    function updateMobileCardState() {
-        document.querySelectorAll(".mobile-select-card").forEach(card => {
-            const checkbox = card.querySelector(".select-issue");
-            if (checkbox && checkbox.checked) {
-                card.classList.add("selected");
-            } else {
-                card.classList.remove("selected");
-            }
-        });
-    }
+        function getSelectedIds() {
+            return [...new Set(
+                getVisibleIssueChecks()
+                    .filter(item => item.checked)
+                    .map(item => item.value)
+            )];
+        }
 
-    if (checkAll) {
-        checkAll.addEventListener("change", function () {
-            getVisibleIssueChecks().forEach(item => {
-                item.checked = checkAll.checked;
+        function fillSelectedIdsToForm() {
+            if (!selectedIdsContainer) return;
+
+            selectedIdsContainer.innerHTML = "";
+
+            const selectedIds = getSelectedIds();
+
+            selectedIds.forEach(id => {
+                const hiddenInput = document.createElement("input");
+                hiddenInput.type = "hidden";
+                hiddenInput.name = "selected_ids";
+                hiddenInput.value = id;
+                selectedIdsContainer.appendChild(hiddenInput);
             });
+        }
 
-            updateBulkButtons();
-            updateMobileCardState();
-        });
-    }
-
-    if (mobileCheckAll) {
-        mobileCheckAll.addEventListener("change", function () {
-            getVisibleIssueChecks().forEach(item => {
-                item.checked = mobileCheckAll.checked;
-            });
-
-            updateBulkButtons();
-            updateMobileCardState();
-        });
-    }
-
-    document.querySelectorAll(".select-issue").forEach(item => {
-        item.addEventListener("change", function () {
+        function updateBulkButtons() {
             const visibleChecks = getVisibleIssueChecks();
-            const checked = visibleChecks.filter(item => item.checked).length;
+            const checkedCount = visibleChecks.filter(item => item.checked).length;
+            const hasChecked = checkedCount > 0;
 
-            const allChecked = visibleChecks.length > 0 && checked === visibleChecks.length;
+            if (btnComplete) btnComplete.disabled = !hasChecked;
+            if (btnInProgress) btnInProgress.disabled = !hasChecked;
+            if (btnReject) btnReject.disabled = !hasChecked;
 
-            if (checkAll) {
+            const allChecked = visibleChecks.length > 0 && checkedCount === visibleChecks.length;
+
+            if (checkAll && checkAll.offsetParent !== null) {
                 checkAll.checked = allChecked;
             }
 
-            if (mobileCheckAll) {
+            if (mobileCheckAll && mobileCheckAll.offsetParent !== null) {
                 mobileCheckAll.checked = allChecked;
             }
-            updateBulkButtons();
-            updateMobileCardState();
+        }
+
+        function updateMobileCardState() {
+            document.querySelectorAll(".mobile-select-card").forEach(card => {
+                const checkbox = card.querySelector(".select-issue");
+
+                if (checkbox && checkbox.checked) {
+                    card.classList.add("selected");
+                } else {
+                    card.classList.remove("selected");
+                }
+            });
+        }
+
+        if (checkAll) {
+            checkAll.addEventListener("change", function () {
+                getVisibleIssueChecks().forEach(item => {
+                    item.checked = checkAll.checked;
+                });
+
+                updateBulkButtons();
+                updateMobileCardState();
+            });
+        }
+
+        if (mobileCheckAll) {
+            mobileCheckAll.addEventListener("change", function () {
+                getVisibleIssueChecks().forEach(item => {
+                    item.checked = mobileCheckAll.checked;
+                });
+
+                updateBulkButtons();
+                updateMobileCardState();
+            });
+        }
+
+        document.querySelectorAll(".select-issue").forEach(item => {
+            item.addEventListener("change", function () {
+                updateBulkButtons();
+                updateMobileCardState();
+            });
+        });
+
+        if (btnComplete) {
+            btnComplete.addEventListener("click", function () {
+                const selectedIds = getSelectedIds();
+
+                if (selectedIds.length <= 0) {
+                    alert("Vui lòng chọn ít nhất một dòng.");
+                    return;
+                }
+
+                if (modalActualIssue) modalActualIssue.value = "";
+                if (modalSolution) modalSolution.value = "";
+
+                if (completeModal) {
+                    completeModal.show();
+                } else {
+                    alert("Bootstrap chưa load, không mở được popup.");
+                }
+            });
+        }
+
+        if (confirmCompleteBtn) {
+            confirmCompleteBtn.addEventListener("click", function () {
+                const actualIssue = modalActualIssue.value.trim();
+                const solution = modalSolution.value.trim();
+
+                if (!actualIssue) {
+                    alert("Vui lòng nhập thực tế lỗi ghi nhận.");
+                    modalActualIssue.focus();
+                    return;
+                }
+
+                if (!solution) {
+                    alert("Vui lòng nhập hướng xử lý.");
+                    modalSolution.focus();
+                    return;
+                }
+
+                fillSelectedIdsToForm();
+
+                if (actualIssueInput) actualIssueInput.value = actualIssue;
+                if (solutionInput) solutionInput.value = solution;
+
+                const oldActionInput = bulkActionForm.querySelector('input[name="action"][type="hidden"]');
+                if (oldActionInput) {
+                    oldActionInput.remove();
+                }
+
+                const actionInput = document.createElement("input");
+                actionInput.type = "hidden";
+                actionInput.name = "action";
+                actionInput.value = "complete";
+                bulkActionForm.appendChild(actionInput);
+
+                bulkActionForm.submit();
+            });
+        }
+
+        if (bulkActionForm) {
+            bulkActionForm.addEventListener("submit", function (event) {
+                const submitter = event.submitter;
+
+                if (
+                    submitter &&
+                    (
+                        submitter.value === "reject" ||
+                        submitter.value === "in_progress"
+                    )
+                ) {
+                    fillSelectedIdsToForm();
+                }
+            });
+        }
+
+        updateBulkButtons();
+        updateMobileCardState();
+    });
+</script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        function getReasonChecks(hiddenId) {
+            return Array.from(
+                document.querySelectorAll(`.reason-multi-check[data-hidden-id="${hiddenId}"]`)
+            );
+        }
+
+        function getAllCheck(hiddenId) {
+            return document.querySelector(`.reason-all-check[data-hidden-id="${hiddenId}"]`);
+        }
+
+        function updateReasonMulti(hiddenId, buttonId) {
+            const hiddenInput = document.getElementById(hiddenId);
+            const button = document.getElementById(buttonId);
+            const allCheck = getAllCheck(hiddenId);
+            const checks = getReasonChecks(hiddenId);
+
+            if (!hiddenInput || !button) return;
+
+            const checked = checks.filter(item => item.checked);
+            const values = checked.map(item => item.value);
+            const labels = checked.map(item => item.dataset.label || item.value);
+
+            if (checked.length === 0) {
+                hiddenInput.value = "all";
+                button.textContent = "Tất cả";
+
+                if (allCheck) {
+                    allCheck.checked = true;
+                }
+
+                return;
+            }
+
+            hiddenInput.value = values.join(",");
+
+            if (allCheck) {
+                allCheck.checked = false;
+            }
+
+            if (labels.length === 1) {
+                button.textContent = labels[0];
+            } else {
+                button.textContent = `${labels.length} loại hỗ trợ`;
+            }
+        }
+
+        function closeAllReasonDropdowns() {
+            document.querySelectorAll(".reason-dropdown-wrap.show").forEach(item => {
+                item.classList.remove("show");
+            });
+        }
+
+        document.querySelectorAll(".reason-toggle-btn").forEach(button => {
+            button.addEventListener("click", function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+
+                const wrap = button.closest(".reason-dropdown-wrap");
+                if (!wrap) return;
+
+                const isOpen = wrap.classList.contains("show");
+
+                closeAllReasonDropdowns();
+
+                if (!isOpen) {
+                    wrap.classList.add("show");
+                }
+            });
+        });
+
+        document.querySelectorAll(".reason-dropdown-menu").forEach(menu => {
+            menu.addEventListener("click", function (event) {
+                event.stopPropagation();
+            });
+        });
+
+        document.addEventListener("click", function () {
+            closeAllReasonDropdowns();
+        });
+
+        document.querySelectorAll(".reason-all-check").forEach(item => {
+            item.addEventListener("change", function () {
+                const hiddenId = item.dataset.hiddenId;
+                const buttonId = item.dataset.buttonId;
+                const hiddenInput = document.getElementById(hiddenId);
+                const button = document.getElementById(buttonId);
+                const checks = getReasonChecks(hiddenId);
+
+                if (item.checked) {
+                    checks.forEach(check => {
+                        check.checked = false;
+                    });
+
+                    if (hiddenInput) {
+                        hiddenInput.value = "all";
+                    }
+
+                    if (button) {
+                        button.textContent = "Tất cả";
+                    }
+                } else {
+                    updateReasonMulti(hiddenId, buttonId);
+                }
+            });
+        });
+
+        document.querySelectorAll(".reason-multi-check").forEach(item => {
+            item.addEventListener("change", function () {
+                const hiddenId = item.dataset.hiddenId;
+                const buttonId = item.dataset.buttonId;
+                const allCheck = getAllCheck(hiddenId);
+
+                if (item.checked && allCheck) {
+                    allCheck.checked = false;
+                }
+
+                updateReasonMulti(hiddenId, buttonId);
+            });
+        });
+
+        updateReasonMulti("chartReasonIds", "chartReasonButton");
+        updateReasonMulti("detailReasonIds", "detailReasonButton");
+        updateReasonMulti("searchReasonIds", "searchReasonButton");
+    });
+</script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        function pad2(value) {
+            return String(value).padStart(2, "0");
+        }
+
+        function toDateInputValue(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = pad2(dateObj.getMonth() + 1);
+            const d = pad2(dateObj.getDate());
+            return `${y}-${m}-${d}`;
+        }
+
+        function formatShort(dateObj) {
+            return `${pad2(dateObj.getDate())}/${pad2(dateObj.getMonth() + 1)}`;
+        }
+
+        function getLastDayOfMonth(year, month) {
+            return new Date(year, month, 0).getDate();
+        }
+
+        function getWeeksInMonth(year, month) {
+            const lastDay = getLastDayOfMonth(year, month);
+            const endMonth = new Date(year, month - 1, lastDay);
+
+            let current = new Date(year, month - 1, 1);
+            let weekNo = 1;
+            let weeks = [];
+
+            while (current <= endMonth) {
+                const daysUntilSaturday = (6 - current.getDay() + 7) % 7;
+
+                let weekEnd = new Date(current);
+                weekEnd.setDate(current.getDate() + daysUntilSaturday);
+
+                if (weekEnd > endMonth) {
+                    weekEnd = new Date(endMonth);
+                }
+
+                weeks.push({
+                    value: String(weekNo),
+                    label: `Tuần ${weekNo} (${formatShort(current)} - ${formatShort(weekEnd)})`,
+                    start: new Date(current),
+                    end: new Date(weekEnd)
+                });
+
+                current = new Date(weekEnd);
+                current.setDate(current.getDate() + 1);
+                weekNo++;
+            }
+
+            return weeks;
+        }
+
+        function initDateSlicer(config) {
+            const yearSelect = document.getElementById(config.yearId);
+            const monthSelect = document.getElementById(config.monthId);
+            const weekSelect = document.getElementById(config.weekId);
+            const fromDateInput = document.getElementById(config.fromDateId);
+            const toDateInput = document.getElementById(config.toDateId);
+
+            if (!yearSelect || !monthSelect || !weekSelect || !fromDateInput || !toDateInput) {
+                return;
+            }
+
+            function rebuildWeekOptions() {
+                const year = Number(yearSelect.value);
+                const monthValue = monthSelect.value;
+                const selectedWeek = weekSelect.dataset.selectedWeek || weekSelect.value || "all";
+
+                weekSelect.innerHTML = "";
+
+                const allOption = document.createElement("option");
+                allOption.value = "all";
+                allOption.textContent = "Tất cả";
+                weekSelect.appendChild(allOption);
+
+                if (monthValue === "all") {
+                    weekSelect.value = "all";
+                    weekSelect.dataset.selectedWeek = "all";
+                    weekSelect.disabled = true;
+                    return;
+                }
+
+                weekSelect.disabled = false;
+
+                const month = Number(monthValue);
+                const weeks = getWeeksInMonth(year, month);
+
+                weeks.forEach(w => {
+                    const option = document.createElement("option");
+                    option.value = w.value;
+                    option.textContent = w.label;
+                    weekSelect.appendChild(option);
+                });
+
+                const hasSelectedWeek = weeks.some(w => w.value === selectedWeek);
+
+                if (hasSelectedWeek) {
+                    weekSelect.value = selectedWeek;
+                } else {
+                    weekSelect.value = "all";
+                    weekSelect.dataset.selectedWeek = "all";
+                }
+            }
+
+            function updateDateRange() {
+                const year = Number(yearSelect.value);
+                const monthValue = monthSelect.value;
+                const weekValue = weekSelect.value;
+
+                let fromDate;
+                let toDate;
+
+                if (monthValue === "all") {
+                    fromDate = new Date(year, 0, 1);
+                    toDate = new Date(year, 11, 31);
+                } else {
+                    const month = Number(monthValue);
+                    const lastDay = getLastDayOfMonth(year, month);
+
+                    fromDate = new Date(year, month - 1, 1);
+                    toDate = new Date(year, month - 1, lastDay);
+
+                    if (weekValue !== "all") {
+                        const weeks = getWeeksInMonth(year, month);
+                        const selectedWeekObj = weeks.find(w => w.value === weekValue);
+
+                        if (selectedWeekObj) {
+                            fromDate = selectedWeekObj.start;
+                            toDate = selectedWeekObj.end;
+                        }
+                    }
+                }
+
+                fromDateInput.value = toDateInputValue(fromDate);
+                toDateInput.value = toDateInputValue(toDate);
+            }
+
+            yearSelect.addEventListener("change", function () {
+                rebuildWeekOptions();
+                updateDateRange();
+            });
+
+            monthSelect.addEventListener("change", function () {
+                weekSelect.dataset.selectedWeek = "all";
+                rebuildWeekOptions();
+                updateDateRange();
+            });
+
+            weekSelect.addEventListener("change", function () {
+                weekSelect.dataset.selectedWeek = weekSelect.value;
+                updateDateRange();
+            });
+
+            rebuildWeekOptions();
+            // updateDateRange();
+        }
+
+        initDateSlicer({
+            yearId: "chartYear",
+            monthId: "chartMonth",
+            weekId: "chartWeek",
+            fromDateId: "chartFromDate",
+            toDateId: "chartToDate"
+        });
+
+        initDateSlicer({
+            yearId: "detailYear",
+            monthId: "detailMonth",
+            weekId: "detailWeek",
+            fromDateId: "detailFromDate",
+            toDateId: "detailToDate"
+        });
+
+        initDateSlicer({
+            yearId: "searchYear",
+            monthId: "searchMonth",
+            weekId: "searchWeek",
+            fromDateId: "searchFromDate",
+            toDateId: "searchToDate"
         });
     });
-
-    if (bulkActionForm) {
-        bulkActionForm.addEventListener("submit", function () {
-            if (selectedIdsContainer) {
-                selectedIdsContainer.innerHTML = "";
-
-                const selectedIds = [...new Set(
-                    getVisibleIssueChecks()
-                        .filter(item => item.checked)
-                        .map(item => item.value)
-                )];
-
-                selectedIds.forEach(id => {
-                    const hiddenInput = document.createElement("input");
-                    hiddenInput.type = "hidden";
-                    hiddenInput.name = "selected_ids";
-                    hiddenInput.value = id;
-                    selectedIdsContainer.appendChild(hiddenInput);
-                });
-            }
-        });
-    }
 </script>
 
 {% endblock %}
