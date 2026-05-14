@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}Danh mục loại hỗ trợ{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <div>
+            <h3 class="mb-1">Danh mục loại hỗ trợ</h3>
+
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-3">
+        <div class="card-body">
+            <h5 class="mb-3">Thêm loại hỗ trợ mới</h5>
+
+            <form method="post" class="row g-3 align-items-end">
+                <input type="hidden" name="action" value="add">
+
+                <div class="col-12 col-md-6">
+                    <label class="form-label">Tên loại hỗ trợ</label>
+                    <input type="text" name="name" class="form-control" placeholder="Ví dụ: Lỗi phần mềm BRAVO"
+                        required>
+                </div>
+
+                <div class="col-12 col-md-3">
+                    <label class="form-label">Loại lỗi</label>
+                    <select name="category_id" class="form-select" required>
+                        <option value="">-- Chọn loại lỗi --</option>
+                        {% for c in categories %}
+                        <option value="{{ c.id }}">
+                            {{ c.code }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-3">
+                    <button type="submit" class="btn btn-primary w-100">
+                        Thêm mới
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+
+            <form method="post">
+                <input type="hidden" name="action" value="update_all">
+
+                <div class="d-flex justify-content-end mb-3">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-1"></i>
+                        Lưu tất cả
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered align-middle">
+                        <thead class="table-dark">
+                            <tr>
+                                <th style="width: 80px;">ID</th>
+                                <th>Tên loại hỗ trợ</th>
+                                <th style="width: 180px;">Loại lỗi</th>
+                                <th style="width: 150px;">Trạng thái</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for r in reasons %}
+                            <tr>
+                                <td>
+                                    {{ r.id }}
+                                    <input type="hidden" name="reason_ids" value="{{ r.id }}">
+                                </td>
+
+                                <td>
+                                    <input type="text" name="name_{{ r.id }}" class="form-control" value="{{ r.name }}"
+                                        required>
+                                </td>
+
+                                <td>
+                                    <select name="category_id_{{ r.id }}" class="form-select" required>
+                                        {% for c in categories %}
+                                        <option value="{{ c.id }}" {% if r.category_id==c.id %}selected{% endif %}>
+                                            {{ c.code }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </td>
+
+                                <td>
+                                    <select name="is_active_{{ r.id }}" class="form-select">
+                                        <option value="1" {% if r.is_active==1 %}selected{% endif %}>
+                                            Đang dùng
+                                        </option>
+                                        <option value="0" {% if r.is_active==0 %}selected{% endif %}>
+                                            Đang ẩn
+                                        </option>
+                                    </select>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted">
+                                    Chưa có loại hỗ trợ nào.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

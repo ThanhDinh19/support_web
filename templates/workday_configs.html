@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}Cấu hình ngày công{% endblock %}
+
+{% block extra_css %}
+<style>
+    .config-card {
+        border: none;
+        border-radius: 16px;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+    }
+
+    .config-table th {
+        background: #1f2937;
+        color: #ffffff;
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+
+    .config-table td {
+        vertical-align: middle;
+    }
+
+    .config-table input {
+        min-width: 120px;
+    }
+
+    .money-preview {
+        font-weight: 700;
+        color: #dc3545;
+        white-space: nowrap;
+    }
+
+    .formula-box {
+        background: #f8fafc;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 14px 16px;
+        color: #374151;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <div>
+            <h3 class="mb-1">Cấu hình ngày công</h3>
+            <div class="text-muted">
+                Cấu hình lương trung bình, ngày công chuẩn và số giờ làm việc theo từng tháng.
+            </div>
+        </div>
+
+        <form method="get" class="d-flex align-items-center gap-2">
+            <label class="form-label mb-0">Năm</label>
+            <select name="year" class="form-select" onchange="this.form.submit()">
+                {% for y in year_options %}
+                <option value="{{ y }}" {% if selected_year==y %}selected{% endif %}>
+                    {{ y }}
+                </option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+
+    <div class="formula-box mb-3">
+        <div><strong>Công thức:</strong></div>
+        <div>Số tiền/phút = Lương trung bình / Ngày công chuẩn / Giờ làm việc/ngày / 60</div>
+        <div>Tổng chi phí = Số tiền/phút × Tổng thời gian hao phí</div>
+    </div>
+
+    <div class="card config-card">
+        <div class="card-body">
+
+            <form method="post" action="{{ url_for('workday_configs') }}">
+                <input type="hidden" name="year" value="{{ selected_year }}">
+
+                <div class="d-flex justify-content-end mb-3">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-1"></i>
+                        Lưu tất cả
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered align-middle config-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 90px;">Tháng</th>
+                                <th>Lương trung bình</th>
+                                <th>Ngày công chuẩn</th>
+                                <th>Giờ làm việc/ngày</th>
+                                <th>Số tiền/phút</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for row in configs %}
+                            {% set salary = row.average_salary|float %}
+                            {% set days = row.standard_work_days|float %}
+                            {% set hours = row.working_hours_per_day|float %}
+                            {% set cost_per_minute = salary / days / hours / 60 if days > 0 and hours > 0 else 0 %}
+
+                            <tr>
+                                <td>
+                                    <strong>Tháng {{ row.month }}</strong>
+                                </td>
+
+                                <td>
+                                    <input type="number" step="1000" min="0" name="average_salary_{{ row.month }}"
+                                        class="form-control" value="{{ row.average_salary|round(0)|int }}" required>
+                                </td>
+
+                                <td>
+                                    <input type="number" step="0.5" min="0" name="standard_work_days_{{ row.month }}"
+                                        class="form-control" value="{{ row.standard_work_days }}" required>
+                                </td>
+
+                                <td>
+                                    <input type="number" step="0.5" min="0" name="working_hours_per_day_{{ row.month }}"
+                                        class="form-control" value="{{ row.working_hours_per_day }}" required>
+                                </td>
+
+                                <td>
+                                    <span class="money-preview">
+                                        {{ "{:,.0f}".format(cost_per_minute) }} VND
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

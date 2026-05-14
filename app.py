@@ -1,4 +1,6 @@
-from flask import Flask, render_template, request, redirect, url_for, flash, send_file, jsonify
+from flask import Flask, render_template, request, redirect, url_for, flash, send_file, jsonify, session
+from functools import wraps
+from werkzeug.security import check_password_hash
 from datetime import date
 from io import BytesIO
 import mysql.connector
@@ -8,11 +10,14 @@ import json
 import re
 from datetime import date, timedelta
 import calendar
+from pywebpush import webpush, WebPushException
+import os
+from flask import send_from_directory
 
 app = Flask(__name__)
 app.secret_key = "change-this-secret-key"
 
-SERVER_IP = "10.10.10.61"
+SERVER_IP = "10.10.10.233"
 PORT = 8000
 
 DB_CONFIG = {
@@ -22,6 +27,14 @@ DB_CONFIG = {
     "database": "SupportDB",
     "port": 3306,
     "charset": "utf8mb4"
+}
+
+
+VAPID_PUBLIC_KEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEdw84yVeTC/JeQ3DPX8eliaOzDNYJ6JStd+GJaVyXEM8yIqjzR6IiUOJ8YQQV504j+ByK3WWAcNoywBcGa9IDVQ=="
+VAPID_PRIVATE_KEY_FILE = os.path.join(os.path.dirname(__file__), "keys", "private_key.pem")
+
+VAPID_CLAIMS = {
+    "sub": "mailto:nguyenngothanhdinh.hvt@gmail.com"
 }
 
 def get_week_options(year, month):
@@ -123,6 +136,42 @@ def get_chart_date_filter(args):
 def get_conn():
     return mysql.connector.connect(**DB_CONFIG)
 
+# ========================================== đăng nhập ================================================
+def get_admin_user(username):
+    conn = get_conn()
+    cursor = conn.cursor(dictionary=True)
+
+    cursor.execute(
+        """
+        SELECT id, username, password_hash, full_name, is_active
+        FROM admin_users
+        WHERE username = %s
+          AND is_active = 1
+        LIMIT 1
+        """,
+        (username,)
+    )
+
+    user = cursor.fetchone()
+
+    cursor.close()
+    conn.close()
+
+    return user
+
+def admin_required(func):
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        if not session.get("is_admin"):
+            next_url = request.full_path if request.query_string else request.path
+            return redirect(url_for("index", next=next_url))
+
+        return func(*args, **kwargs)
+
+    return wrapper
+
+# ==========================================================================================
+
 
 def proc_fetch_all(conn, proc_name, args=()):
     """
@@ -195,12 +244,132 @@ def csv_to_list(value):
         for item in str(value).split(",")
         if item.strip().isdigit()
     ]
-# --------------------------------------------------------------------------------------------------------------------------------------------------
 
+
+def normalize_category_id(value):
+    if value in [None, "", "all"]:
+        return "all"
+
+    value = str(value).strip()
+
+    if value.isdigit():
+        return value
+
+    return "all"
+
+
+def get_reason_param_by_category(conn, reason_ids, category_id):
+    """
+    Lọc thêm theo nhóm loại lỗi.
+
+    - category_id = all: giữ nguyên reason_ids
+    - reason_ids = all + category_id cụ thể: lấy toàn bộ reason_id thuộc category đó
+    - reason_ids cụ thể + category_id cụ thể: lấy phần giao giữa 2 điều kiện
+    """
+    reason_ids = normalize_id_csv(reason_ids)
+    category_id = normalize_category_id(category_id)
+
+    if category_id == "all":
+        return reason_ids
+
+    cursor = conn.cursor(dictionary=True)
+
+    cursor.execute(
+        """
+        SELECT id
+        FROM support_reasons
+        WHERE category_id = %s
+          AND is_active = 1
+        """,
+        (int(category_id),)
+    )
+
+    category_reason_ids = [
+        str(row["id"])
+        for row in cursor.fetchall()
+    ]
+
+    cursor.close()
+
+    if not category_reason_ids:
+        return "0"
+
+    if reason_ids == "all":
+        return ",".join(category_reason_ids)
+
+    selected_reason_ids = csv_to_list(reason_ids)
+    filtered_ids = [
+        reason_id
+        for reason_id in selected_reason_ids
+        if reason_id in category_reason_ids
+    ]
+
+    return ",".join(filtered_ids) if filtered_ids else "0"
+
+
+def get_reason_categories(conn):
+    cursor = conn.cursor(dictionary=True)
+
+    cursor.execute(
+        """
+        SELECT id, code, name
+        FROM support_reason_categories
+        WHERE is_active = 1
+        ORDER BY code
+        """
+    )
+
+    categories = cursor.fetchall()
+
+    cursor.close()
+
+    return categories
+# --------------------------------------------------------------------------------------------------------------------------------------------------
 
 @app.route("/")
 def index():
-    return render_template("index.html")
+    next_url = request.args.get("next") or url_for("report", tab="chart")
+
+    if not next_url.startswith("/"):
+        next_url = url_for("report", tab="chart")
+
+    return render_template(
+        "index.html",
+        next_url=next_url
+    )
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "GET":
+        return redirect(url_for("index"))
+
+    username = request.form.get("username", "").strip()
+    password = request.form.get("password", "")
+    next_url = request.form.get("next") or url_for("report", tab="chart")
+
+    if not next_url.startswith("/"):
+        next_url = url_for("report", tab="chart")
+
+    user = get_admin_user(username)
+
+    if not user or not check_password_hash(user["password_hash"], password):
+        flash("Sai tài khoản hoặc mật khẩu admin.", "danger")
+        return redirect(url_for("index", next=next_url))
+
+    session["is_admin"] = True
+    session["admin_id"] = user["id"]
+    session["admin_username"] = user["username"]
+    session["admin_full_name"] = user.get("full_name") or user["username"]
+
+    flash("Đăng nhập admin thành công.", "success")
+    return redirect(next_url)
+
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    flash("Đã đăng xuất admin.", "success")
+    return redirect(url_for("index"))
 
 
 @app.route("/support", methods=["GET", "POST"])
@@ -245,6 +414,11 @@ def support():
         )
 
         conn.commit()
+#         send_push_to_all(
+#         title="Có yêu cầu hỗ trợ mới",
+#         body=f"Mã NV: {employee_id}\nLoại hỗ trợ: {reason_id}\nMô tả: {description or 'Không có'}",
+#         url="/report?tab=detail"
+# )
         conn.close()
 
         flash("Đã lưu yêu cầu hỗ trợ thành công.", "success")
@@ -262,7 +436,9 @@ def support():
         reasons=reasons,
         server_now=server_now
     )
+
 @app.route("/report")
+@admin_required
 def report():
     today_obj = date.today()
     today = today_obj.isoformat()
@@ -277,11 +453,11 @@ def report():
 
     chart_from_date = request.args.get("chart_from_date") or chart_filter["from_date"]
     chart_to_date = request.args.get("chart_to_date") or chart_filter["to_date"]
-
     chart_reason_ids = request.args.get("chart_reason_ids") or "all"
     chart_reason_ids = normalize_id_csv(chart_reason_ids)
 
-    chart_reason_param = chart_reason_ids
+    chart_category_id = request.args.get("chart_category_id") or "all"
+    chart_category_id = normalize_category_id(chart_category_id)
 
     # =========================
     # Filter riêng tab Cần hỗ trợ
@@ -292,7 +468,8 @@ def report():
     detail_reason_ids = request.args.get("detail_reason_ids") or "all"
     detail_reason_ids = normalize_id_csv(detail_reason_ids)
 
-    detail_reason_param = detail_reason_ids
+    detail_category_id = request.args.get("detail_category_id") or "all"
+    detail_category_id = normalize_category_id(detail_category_id)
 
     employee_id = request.args.get("employee_id", "").strip()
 
@@ -305,12 +482,34 @@ def report():
     search_reason_ids = request.args.get("search_reason_ids") or "all"
     search_reason_ids = normalize_id_csv(search_reason_ids)
 
+    search_category_id = request.args.get("search_category_id") or "all"
+    search_category_id = normalize_category_id(search_category_id)
+
     search_status_id = request.args.get("search_status_id") or "all"
 
-    search_reason_param = search_reason_ids
     search_status_param = to_int_or_zero(search_status_id)
 
     conn = get_conn()
+
+    reason_categories = get_reason_categories(conn)
+
+    chart_reason_param = get_reason_param_by_category(
+        conn,
+        chart_reason_ids,
+        chart_category_id
+    )
+
+    detail_reason_param = get_reason_param_by_category(
+        conn,
+        detail_reason_ids,
+        detail_category_id
+    )
+
+    search_reason_param = get_reason_param_by_category(
+        conn,
+        search_reason_ids,
+        search_category_id
+    )
 
     reasons = proc_fetch_all(conn, "sp_get_support_reasons")
     statuses = proc_fetch_all(conn, "sp_get_request_statuses")
@@ -318,7 +517,7 @@ def report():
     # Tab Cần hỗ trợ dùng filter detail
     rows = proc_fetch_all(
         conn,
-        "sp_get_pending_support_requests",
+        "sp_get_pending_support_requests_v3",
         (
             detail_from_date,
             detail_to_date,
@@ -346,7 +545,21 @@ def report():
             "total_done": 0,
             "total_reject": 0,
             "total_minutes": 0,
-            "avg_minutes": 0
+            "avg_minutes": 0,
+            "total_processing_minutes": 0,
+            "avg_processing_minutes": 0,
+            "total_receive_minutes": 0,
+            "avg_receive_minutes": 0,
+            "total_cost": 0,
+            "cost_unit": "VND",
+
+            "total_wait_time_text": "0P 0S",
+            "avg_wait_time_text": "0P 0S",
+            "total_processing_time_text": "0P 0S",
+            "avg_processing_time_text": "0P 0S",
+            "total_receive_time_text": "0P 0S",
+            "avg_receive_time_text": "0P 0S",
+            
         }
 
     chart_by_day = proc_fetch_all(
@@ -392,7 +605,7 @@ def report():
     # Tab Tra cứu dùng filter search
     search_rows = proc_fetch_all(
         conn,
-        "sp_search_support_requests",
+        "sp_search_support_requests_v3",
         (
             search_from_date,
             search_to_date,
@@ -450,16 +663,26 @@ def report():
         chart_by_reason=json.dumps(chart_by_reason, default=str),
         chart_by_status=json.dumps(chart_by_status, default=str),
         chart_minutes_by_day=json.dumps(chart_minutes_by_day, default=str),
+
+        reason_categories=reason_categories,
+
+        chart_category_id=chart_category_id,
+        detail_category_id=detail_category_id,
+        search_category_id=search_category_id,
     )
 
 
 @app.route("/bulk-status", methods=["POST"])
+@admin_required
 def bulk_update_status():
     selected_ids = request.form.getlist("selected_ids")
     action = request.form.get("action")
 
     from_date = request.form.get("detail_from_date") or request.form.get("from_date")
     to_date = request.form.get("detail_to_date") or request.form.get("to_date")
+
+    detail_category_id = request.form.get("detail_category_id") or "all"
+    detail_category_id = normalize_category_id(detail_category_id)
 
     reason_ids = (
         request.form.get("detail_reason_ids")
@@ -468,6 +691,7 @@ def bulk_update_status():
         or "all"
     )
     reason_ids = normalize_id_csv(reason_ids)
+
     employee_id = request.form.get("employee_id") or ""
 
     actual_issue = request.form.get("actual_issue", "").strip()
@@ -478,6 +702,7 @@ def bulk_update_status():
         tab="detail",
         detail_from_date=from_date,
         detail_to_date=to_date,
+        detail_category_id=detail_category_id,
         detail_reason_ids=reason_ids,
         employee_id=employee_id
     )
@@ -522,7 +747,7 @@ def bulk_update_status():
     conn = get_conn()
 
     try:
-        proc_fetch_one(
+        result = proc_fetch_one(
             conn,
             "sp_bulk_update_support_status",
             (
@@ -532,6 +757,23 @@ def bulk_update_status():
                 solution
             )
         )
+
+        affected_rows = 0
+
+        if result:
+            affected_rows = result.get("affected_rows") or 0
+
+        if affected_rows <= 0:
+            conn.rollback()
+
+            if action == "complete":
+                flash("Ticket phải chuyển sang Đang thực hiện trước khi Hoàn thành.", "danger")
+            elif action == "in_progress":
+                flash("Chỉ ticket trạng thái Mới mới được chuyển sang Đang thực hiện.", "warning")
+            else:
+                flash("Không có ticket nào được cập nhật.", "warning")
+
+            return redirect(redirect_url)
 
         conn.commit()
 
@@ -554,6 +796,7 @@ def bulk_update_status():
 
 
 @app.route("/status/<int:request_id>", methods=["POST"])
+@admin_required
 def update_status(request_id):
     status_id = request.form.get("status_id", "").strip()
 
@@ -580,6 +823,7 @@ def update_status(request_id):
 
 
 @app.route("/export")
+@admin_required
 def export_excel():
     today = date.today().isoformat()
     from_date = request.args.get("from_date") or today
@@ -618,12 +862,14 @@ def export_excel():
 
 
 @app.route("/qr")
+@admin_required
 def qr_page():
     support_url = f"http://{SERVER_IP}:{PORT}/support"
     return render_template("qr.html", support_url=support_url)
 
 
 @app.route("/qr-image")
+@admin_required
 def qr_image():
     support_url = f"http://{SERVER_IP}:{PORT}/support"
 
@@ -635,7 +881,309 @@ def qr_image():
     return send_file(buffer, mimetype="image/png")
 
 
+def parse_number(value, default=0):
+    text = str(value or "").strip()
+    text = text.replace(",", "")
+    text = re.sub(r"[^\d.]", "", text)
+
+    if not text:
+        return default
+
+    try:
+        return float(text)
+    except ValueError:
+        return default
+
+
+@app.route("/workday-configs", methods=["GET", "POST"])
+@admin_required
+def workday_configs():
+    current_year = date.today().year
+
+    if request.method == "POST":
+        year = request.form.get("year", "").strip()
+
+        try:
+            year_int = int(year)
+        except ValueError:
+            flash("Năm không hợp lệ.", "danger")
+            return redirect(url_for("workday_configs"))
+
+        rows_to_update = []
+
+        for month_int in range(1, 13):
+            average_salary = parse_number(
+                request.form.get(f"average_salary_{month_int}"),
+                24000000
+            )
+
+            standard_work_days = parse_number(
+                request.form.get(f"standard_work_days_{month_int}"),
+                26
+            )
+
+            working_hours_per_day = parse_number(
+                request.form.get(f"working_hours_per_day_{month_int}"),
+                9
+            )
+
+            if average_salary <= 0:
+                flash(f"Lương trung bình tháng {month_int} phải lớn hơn 0.", "danger")
+                return redirect(url_for("workday_configs", year=year_int))
+
+            if standard_work_days <= 0:
+                flash(f"Số ngày công chuẩn tháng {month_int} phải lớn hơn 0.", "danger")
+                return redirect(url_for("workday_configs", year=year_int))
+
+            if working_hours_per_day <= 0:
+                flash(f"Số giờ làm việc tháng {month_int} phải lớn hơn 0.", "danger")
+                return redirect(url_for("workday_configs", year=year_int))
+
+            rows_to_update.append(
+                (
+                    year_int,
+                    month_int,
+                    average_salary,
+                    standard_work_days,
+                    working_hours_per_day
+                )
+            )
+
+        conn = get_conn()
+        cursor = conn.cursor()
+
+        cursor.executemany(
+            """
+            INSERT INTO workday_configs
+                (year, month, average_salary, standard_work_days, working_hours_per_day, is_active)
+            VALUES
+                (%s, %s, %s, %s, %s, 1)
+            ON DUPLICATE KEY UPDATE
+                average_salary = VALUES(average_salary),
+                standard_work_days = VALUES(standard_work_days),
+                working_hours_per_day = VALUES(working_hours_per_day),
+                is_active = 1,
+                updated_at = NOW()
+            """,
+            rows_to_update
+        )
+
+        conn.commit()
+        cursor.close()
+        conn.close()
+
+        flash(f"Đã lưu cấu hình ngày công năm {year_int}.", "success")
+        return redirect(url_for("workday_configs", year=year_int))
+
+    selected_year = request.args.get("year") or str(current_year)
+
+    try:
+        selected_year_int = int(selected_year)
+    except ValueError:
+        selected_year_int = current_year
+
+    conn = get_conn()
+    cursor = conn.cursor(dictionary=True)
+
+    # Tự tạo đủ 12 tháng nếu năm đó chưa có cấu hình
+    default_rows = [
+        (selected_year_int, m, 24000000, 26, 9)
+        for m in range(1, 13)
+    ]
+
+    cursor.executemany(
+        """
+        INSERT IGNORE INTO workday_configs
+            (year, month, average_salary, standard_work_days, working_hours_per_day)
+        VALUES
+            (%s, %s, %s, %s, %s)
+        """,
+        default_rows
+    )
+
+    conn.commit()
+
+    cursor.execute(
+        """
+        SELECT
+            id,
+            year,
+            month,
+            average_salary,
+            standard_work_days,
+            working_hours_per_day,
+            is_active,
+            updated_at
+        FROM workday_configs
+        WHERE year = %s
+        ORDER BY month
+        """,
+        (selected_year_int,)
+    )
+
+    configs = cursor.fetchall()
+
+    cursor.close()
+    conn.close()
+
+    year_options = list(range(current_year - 3, current_year + 3))
+
+    return render_template(
+        "workday_configs.html",
+        configs=configs,
+        selected_year=selected_year_int,
+        year_options=year_options
+    )
+
+@app.route("/support-reasons", methods=["GET", "POST"])
+@admin_required
+def support_reasons_manage():
+    if request.method == "POST":
+        action = request.form.get("action", "").strip()
+
+        conn = get_conn()
+        cursor = conn.cursor(dictionary=True)
+
+        try:
+            if action == "add":
+                name = request.form.get("name", "").strip()
+                category_id = request.form.get("category_id", "").strip()
+
+                if not name:
+                    flash("Vui lòng nhập tên loại hỗ trợ.", "danger")
+                    return redirect(url_for("support_reasons_manage"))
+
+                if not category_id.isdigit():
+                    flash("Vui lòng chọn loại lỗi.", "danger")
+                    return redirect(url_for("support_reasons_manage"))
+
+                cursor.execute(
+                    """
+                    INSERT INTO support_reasons
+                        (name, category_id, is_active)
+                    VALUES
+                        (%s, %s, 1)
+                    """,
+                    (name, int(category_id))
+                )
+
+                conn.commit()
+                flash("Đã thêm loại hỗ trợ mới.", "success")
+
+            elif action == "update_all":
+                reason_ids = request.form.getlist("reason_ids")
+
+                if not reason_ids:
+                    flash("Không có dữ liệu để cập nhật.", "warning")
+                    return redirect(url_for("support_reasons_manage"))
+
+                rows_to_update = []
+
+                for reason_id in reason_ids:
+                    if not str(reason_id).isdigit():
+                        continue
+
+                    name = request.form.get(f"name_{reason_id}", "").strip()
+                    category_id = request.form.get(f"category_id_{reason_id}", "").strip()
+                    is_active = request.form.get(f"is_active_{reason_id}", "0").strip()
+
+                    if not name:
+                        flash(f"Loại hỗ trợ ID {reason_id} chưa có tên.", "danger")
+                        return redirect(url_for("support_reasons_manage"))
+
+                    if not category_id.isdigit():
+                        flash(f"Loại hỗ trợ ID {reason_id} chưa chọn loại lỗi.", "danger")
+                        return redirect(url_for("support_reasons_manage"))
+
+                    is_active_int = 1 if is_active == "1" else 0
+
+                    rows_to_update.append(
+                        (
+                            name,
+                            int(category_id),
+                            is_active_int,
+                            int(reason_id)
+                        )
+                    )
+
+                cursor.executemany(
+                    """
+                    UPDATE support_reasons
+                    SET name = %s,
+                        category_id = %s,
+                        is_active = %s
+                    WHERE id = %s
+                    """,
+                    rows_to_update
+                )
+
+                conn.commit()
+                flash("Đã lưu tất cả loại hỗ trợ.", "success")
+
+            else:
+                flash("Thao tác không hợp lệ.", "danger")
+
+        except mysql.connector.IntegrityError as e:
+            conn.rollback()
+            print("support_reasons_manage IntegrityError:", e)
+            flash("Tên loại hỗ trợ bị trùng hoặc dữ liệu không hợp lệ.", "danger")
+
+        except Exception as e:
+            conn.rollback()
+            print("support_reasons_manage error:", e)
+            flash(f"Lỗi khi cập nhật danh mục loại hỗ trợ: {e}", "danger")
+
+        finally:
+            cursor.close()
+            conn.close()
+
+        return redirect(url_for("support_reasons_manage"))
+
+    conn = get_conn()
+    cursor = conn.cursor(dictionary=True)
+
+    cursor.execute(
+        """
+        SELECT
+            id,
+            code,
+            name,
+            is_active
+        FROM support_reason_categories
+        WHERE is_active = 1
+        ORDER BY code
+        """
+    )
+    categories = cursor.fetchall()
+
+    cursor.execute(
+        """
+        SELECT
+            sr.id,
+            sr.name,
+            sr.category_id,
+            c.code AS category_code,
+            c.name AS category_name,
+            sr.is_active
+        FROM support_reasons sr
+        LEFT JOIN support_reason_categories c ON sr.category_id = c.id
+        ORDER BY sr.id
+        """
+    )
+    reasons = cursor.fetchall()
+
+    cursor.close()
+    conn.close()
+
+    return render_template(
+        "support_reasons.html",
+        reasons=reasons,
+        categories=categories
+    )
+
+
 @app.route("/api/new-request-count")
+@admin_required
 def api_new_request_count():
     conn = get_conn()
 

@@ -236,6 +236,521 @@
         display: inline-block;
         word-break: break-word;
     }
+
+    .search-detail-row:hover {
+        background: #f1f5f9;
+    }
+
+    .search-table {
+        table-layout: fixed;
+        width: 100%;
+    }
+
+    .search-table thead th {
+        text-align: left;
+        vertical-align: middle;
+        white-space: normal;
+        word-break: break-word;
+        font-weight: 700;
+        padding: 12px 10px;
+    }
+
+    .search-table tbody td {
+        vertical-align: top;
+        padding: 12px 10px;
+        word-break: break-word;
+    }
+
+    /* chỉnh độ rộng từng cột cho đều và dễ nhìn */
+    .search-table .col-id {
+        width: 70px;
+        text-align: center;
+    }
+
+    .search-table .col-employee {
+        width: 130px;
+    }
+
+    .search-table .col-date {
+        width: 150px;
+    }
+
+    .search-table .col-minutes {
+        width: 100px;
+        text-align: left;
+    }
+
+    .search-table .col-reason {
+        width: 190px;
+    }
+
+    .search-table .col-description {
+        width: 220px;
+    }
+
+    .search-table .col-actual {
+        width: 230px;
+    }
+
+    .search-table .col-solution {
+        width: 230px;
+    }
+
+    .search-table .col-status {
+        width: 120px;
+        text-align: left;
+    }
+
+    /* nếu muốn title ngắn gọn, không bị xuống dòng quá nhiều */
+    .search-table .nowrap-title {
+        white-space: nowrap;
+    }
+
+    .pending-table {
+        width: 100%;
+        table-layout: fixed;
+    }
+
+    .pending-table thead th {
+        text-align: left;
+        vertical-align: middle;
+        font-weight: 700;
+        padding: 12px 10px;
+        white-space: normal;
+        word-break: break-word;
+        line-height: 1.35;
+    }
+
+    .pending-table tbody td {
+        vertical-align: middle;
+        padding: 12px 10px;
+        word-break: break-word;
+    }
+
+    .pending-table .col-check {
+        width: 56px;
+        text-align: center;
+    }
+
+    .pending-table .col-id {
+        width: 70px;
+        text-align: center;
+    }
+
+    .pending-table .col-employee {
+        width: 150px;
+    }
+
+    .pending-table .col-date {
+        width: 150px;
+    }
+
+    .pending-table .col-reason {
+        width: 220px;
+    }
+
+    .pending-table .col-description {
+        width: 250px;
+    }
+
+    .pending-table .col-status {
+        width: 120px;
+        text-align: left;
+    }
+
+    .pending-table .text-center-cell {
+        text-align: center;
+    }
+
+    .detail-card {
+        border: 1px solid #d9dee3;
+        border-radius: 10px;
+        padding: 18px 20px;
+        background: #fff;
+        height: 100%;
+        min-height: 96px;
+    }
+
+    .detail-label {
+        font-size: 15px;
+        color: #6c757d;
+        margin-bottom: 8px;
+    }
+
+    .detail-value {
+        font-size: 17px;
+        font-weight: 600;
+        color: #212529;
+        word-break: break-word;
+    }
+
+    .detail-text {
+        min-height: 40px;
+        white-space: pre-wrap;
+    }
+
+    .modal-body {
+        max-height: 75vh;
+        overflow-y: auto;
+    }
+
+    @media (max-width: 768px) {
+        .detail-card {
+            min-height: auto;
+            padding: 14px 16px;
+        }
+
+        .detail-label {
+            font-size: 14px;
+        }
+
+        .detail-value {
+            font-size: 16px;
+        }
+    }
+
+    .text-pre-line {
+        white-space: pre-line;
+        word-break: break-word;
+    }
+
+
+    /* =========================================================================================================================================== */
+    /* Chỉ áp dụng riêng cho popup chi tiết ticket */
+    #ticketDetailModal {
+        --ticket-navy: #17223f;
+        --ticket-blue: #1d4ed8;
+        --ticket-red: #b91c1c;
+        --ticket-green: #047857;
+        --ticket-orange: #c2410c;
+        --ticket-purple: #6d28d9;
+        --ticket-border: #dbe3ef;
+        --ticket-soft: #f8fafc;
+        --ticket-text: #0f172a;
+        --ticket-muted: #64748b;
+
+    }
+
+    #ticketDetailModal .modal-content {
+        border: 0;
+        border-radius: 5px;
+        overflow: hidden;
+        background: #ffffff;
+        box-shadow: 0 20px 55px rgba(15, 23, 42, 0.25);
+    }
+
+    #ticketDetailModal .modal-header {
+        background: var(--ticket-navy);
+        color: #ffffff;
+        border-bottom: 0;
+        padding: 18px 26px;
+    }
+
+    #ticketDetailModal .modal-title {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 22px;
+        font-weight: 800;
+        line-height: 1.3;
+    }
+
+    #ticketDetailModal .modal-title i {
+        width: 32px;
+        height: 32px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.12);
+        color: #60a5fa;
+        font-size: 18px;
+    }
+
+    #ticketDetailModal .btn-close {
+        filter: invert(1) grayscale(100%) brightness(200%);
+        opacity: 0.9;
+    }
+
+    #ticketDetailModal .modal-body {
+        padding: 26px 30px;
+        background: #ffffff;
+    }
+
+    #ticketDetailModal .detail-card {
+        height: 100%;
+        padding: 16px 18px;
+        border: 1px solid var(--ticket-border);
+        border-left: 5px solid var(--ticket-blue);
+        border-radius: 8px;
+        background: #ffffff;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+
+    #ticketDetailModal .detail-card:hover {
+        border-color: #b6c4d8;
+        box-shadow: 0 8px 22px rgba(15, 23, 42, 0.1);
+    }
+
+    #ticketDetailModal .detail-label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+        color: var(--ticket-text);
+        font-size: 15px;
+        font-weight: 800;
+    }
+
+    #ticketDetailModal .detail-label i {
+        width: 30px;
+        height: 30px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 30px;
+        border-radius: 6px;
+        background: #eaf1ff;
+        color: var(--ticket-blue);
+        font-size: 16px;
+    }
+
+    #ticketDetailModal .detail-value {
+        padding-left: 40px;
+        color: #24324a;
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1.45;
+        word-break: break-word;
+    }
+
+    #ticketDetailModal .detail-text {
+        min-height: 78px;
+        color: #334155;
+        font-weight: 500;
+        line-height: 1.65;
+        white-space: pre-line;
+    }
+
+    /* Nhóm màu theo từng loại thông tin */
+    #ticketDetailModal .field-employee {
+        border-left-color: var(--ticket-blue);
+    }
+
+    #ticketDetailModal .field-employee .detail-label i,
+    #ticketDetailModal .field-employee .detail-value {
+        color: var(--ticket-blue);
+    }
+
+    #ticketDetailModal .field-status {
+        border-left-color: var(--ticket-green);
+    }
+
+    #ticketDetailModal .field-status .detail-label i {
+        background: #dcfce7;
+        color: var(--ticket-green);
+    }
+
+    #ticketDetailModal .field-status .detail-value {
+        display: inline-flex;
+        align-items: center;
+        margin-left: 40px;
+        padding: 6px 12px;
+        border-radius: 6px;
+        background: #dcfce7;
+        color: var(--ticket-green);
+        font-size: 14px;
+        font-weight: 800;
+    }
+
+    #ticketDetailModal .field-date {
+        border-left-color: var(--ticket-purple);
+    }
+
+    #ticketDetailModal .field-date .detail-label i {
+        background: #f3e8ff;
+        color: var(--ticket-purple);
+    }
+
+    #ticketDetailModal .field-date .detail-value {
+        color: var(--ticket-purple);
+    }
+
+    #ticketDetailModal .field-reason {
+        border-left-color: var(--ticket-orange);
+    }
+
+    #ticketDetailModal .field-reason .detail-label i {
+        background: #ffedd5;
+        color: var(--ticket-orange);
+    }
+
+    #ticketDetailModal .field-reason .detail-value {
+        color: var(--ticket-orange);
+    }
+
+    #ticketDetailModal .field-time {
+        border-left-color: #334155;
+    }
+
+    #ticketDetailModal .field-time .detail-label i {
+        background: #e2e8f0;
+        color: #334155;
+    }
+
+    #ticketDetailModal .field-time .detail-value {
+        color: #334155;
+    }
+
+    #ticketDetailModal .field-error {
+        border-left-color: var(--ticket-red);
+        background: #fffafa;
+    }
+
+    #ticketDetailModal .field-error .detail-label {
+        color: var(--ticket-red);
+    }
+
+    #ticketDetailModal .field-error .detail-label i {
+        background: #fee2e2;
+        color: var(--ticket-red);
+    }
+
+    #ticketDetailModal .field-actual {
+        border-left-color: var(--ticket-orange);
+        background: #fffdf8;
+    }
+
+    #ticketDetailModal .field-actual .detail-label {
+        color: var(--ticket-orange);
+    }
+
+    #ticketDetailModal .field-actual .detail-label i {
+        background: #ffedd5;
+        color: var(--ticket-orange);
+    }
+
+    #ticketDetailModal .field-solution {
+        border-left-color: var(--ticket-green);
+        background: #fbfffd;
+    }
+
+    #ticketDetailModal .field-solution .detail-label {
+        color: var(--ticket-green);
+    }
+
+    #ticketDetailModal .field-solution .detail-label i {
+        background: #dcfce7;
+        color: var(--ticket-green);
+    }
+
+    #ticketDetailModal .modal-footer {
+        padding: 16px 30px;
+        border-top: 1px solid var(--ticket-border);
+        background: var(--ticket-soft);
+    }
+
+    #ticketDetailModal .modal-footer .btn {
+        border-radius: 6px;
+        padding: 9px 20px;
+        font-weight: 800;
+    }
+
+    @media (max-width: 767px) {
+        #ticketDetailModal .modal-title {
+            font-size: 18px;
+        }
+
+        #ticketDetailModal .modal-body {
+            padding: 20px 16px;
+        }
+
+        #ticketDetailModal .detail-value,
+        #ticketDetailModal .field-status .detail-value {
+            padding-left: 0;
+            margin-left: 0;
+        }
+    }
+
+    /* Cho title/label trong popup giống font ảnh mẫu */
+    #ticketDetailModal .detail-label {
+        text-transform: none !important;
+        letter-spacing: 0 !important;
+        font-size: 20px !important;
+        font-weight: 400 !important;
+        line-height: 1.45;
+        color: #17223f !important;
+        margin-bottom: 6px;
+    }
+
+    #ticketDetailModal .detail-label i {
+        font-size: 18px;
+        font-weight: 400;
+    }
+
+    #ticketDetailModal .detail-value {
+        font-size: 20px;
+        font-weight: 400;
+        color: #17223f;
+    }
+
+    /* Nếu muốn label và value nằm cùng một dòng như ảnh */
+    #ticketDetailModal .detail-card {
+        padding: 14px 16px;
+    }
+
+    #ticketDetailModal .detail-card.inline-info .detail-label {
+        display: inline-flex;
+        margin-bottom: 0;
+    }
+
+    #ticketDetailModal .detail-card.inline-info .detail-value {
+        display: inline;
+        padding-left: 4px;
+    }
+
+
+    /* Đổi font style cho title chính của popup */
+    #ticketDetailModal .modal-header .modal-title {
+        font-family: inherit !important;
+        font-size: 24px !important;
+        font-weight: 400 !important;
+        line-height: 1.45 !important;
+        letter-spacing: 0 !important;
+        color: #ffffff !important;
+        text-transform: none !important;
+        text-shadow: none !important;
+    }
+
+    #ticketDetailModal .modal-header .modal-title span {
+        font-family: inherit !important;
+        font-size: inherit !important;
+        font-weight: 400 !important;
+        color: #ffffff !important;
+    }
+
+    #ticketDetailModal .modal-header .modal-title i {
+        font-size: 18px !important;
+        font-weight: 400 !important;
+    }
+
+    .cost-value {
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+        white-space: nowrap;
+    }
+
+    .summary-unit {
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .summary-cost-card .summary-value {
+        font-size: 28px;
+    }
+
+    /* =========================================================================================================================================== */
 </style>
 
 <h4 class="mb-3">Báo cáo hao phí thời gian hỗ trợ</h4>
@@ -330,6 +845,21 @@
                         value="{{ chart_to_date }}">
                 </div>
 
+                <div class="col-12 col-md-2">
+                    <label class="form-label">Team hỗ trợ</label>
+                    <select name="chart_category_id" class="form-select">
+                        <option value="all" {% if chart_category_id=="all" %}selected{% endif %}>
+                            Tất cả
+                        </option>
+
+                        {% for c in reason_categories %}
+                        <option value="{{ c.id }}" {% if chart_category_id|string==c.id|string %}selected{% endif %}>
+                            {{ c.code }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
                 <div class="col-12 col-md-3 reason-filter-col">
                     <label class="form-label">Loại hỗ trợ</label>
                     <input type="hidden" name="chart_reason_ids" id="chartReasonIds"
@@ -364,7 +894,7 @@
                     </div>
                 </div>
 
-                <div class="col-12 col-md-2 d-grid gap-2">
+                <div class="col-12 col-md-3 d-flex gap-2">
                     <button type="submit" class="btn btn-primary">
                         Lọc
                     </button>
@@ -397,6 +927,16 @@
                 </div>
             </div>
 
+
+            <div class="col-6 col-lg-2">
+                <div class="card summary-card">
+                    <div class="card-body">
+                        <div class="summary-title">Đang thực hiện</div>
+                        <p class="summary-value text-primary">{{ summary.total_in_progress or 0 }}</p>
+                    </div>
+                </div>
+            </div>
+
             <div class="col-6 col-lg-2">
                 <div class="card summary-card">
                     <div class="card-body">
@@ -409,7 +949,7 @@
             <div class="col-6 col-lg-2">
                 <div class="card summary-card">
                     <div class="card-body">
-                        <div class="summary-title">Reject</div>
+                        <div class="summary-title">Từ chối</div>
                         <p class="summary-value text-danger">{{ summary.total_reject or 0 }}</p>
                     </div>
                 </div>
@@ -418,8 +958,22 @@
             <div class="col-6 col-lg-2">
                 <div class="card summary-card">
                     <div class="card-body">
-                        <div class="summary-title">Tổng phút</div>
+                        <div class="summary-title">Tổng thời gian chờ</div>
                         <p class="summary-value">{{ summary.total_minutes or 0 }}</p>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="col-6 col-lg-2">
+                <div class="card summary-card summary-cost-card">
+                    <div class="card-body">
+                        <div class="summary-title">Tổng chi phí</div>
+
+                        <p class="summary-value text-danger cost-value">
+                            <span>{{ "{:,.0f}".format((summary.total_cost or 0)|float) }}</span>
+                            <span class="summary-unit">VND</span>
+                        </p>
                     </div>
                 </div>
             </div>
@@ -427,8 +981,44 @@
             <div class="col-6 col-lg-2">
                 <div class="card summary-card">
                     <div class="card-body">
-                        <div class="summary-title">TB phút / yêu cầu</div>
+                        <div class="summary-title">TB thời gian chờ</div>
                         <p class="summary-value">{{ summary.avg_minutes or 0 }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-2">
+                <div class="card summary-card">
+                    <div class="card-body">
+                        <div class="summary-title">Tổng TG xử lý</div>
+                        <p class="summary-value">{{ summary.total_processing_minutes or 0 }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-2">
+                <div class="card summary-card">
+                    <div class="card-body">
+                        <div class="summary-title">TB TG xử lý</div>
+                        <p class="summary-value">{{ summary.avg_processing_minutes or 0 }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-2">
+                <div class="card summary-card">
+                    <div class="card-body">
+                        <div class="summary-title">Tổng TG tiếp nhận</div>
+                        <p class="summary-value">{{ summary.total_receive_minutes or 0 }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-2">
+                <div class="card summary-card">
+                    <div class="card-body">
+                        <div class="summary-title">TB TG tiếp nhận</div>
+                        <p class="summary-value">{{ summary.avg_receive_minutes or 0 }}</p>
                     </div>
                 </div>
             </div>
@@ -450,7 +1040,7 @@
             <div class="col-12 col-lg-6">
                 <div class="card chart-card">
                     <div class="card-body">
-                        <h5 class="card-title mb-3">Tổng phút hỗ trợ theo ngày</h5>
+                        <h5 class="card-title mb-3">Tổng phút xử lý theo ngày</h5>
                         <div class="chart-box">
                             <canvas id="chartMinutesByDay"></canvas>
                         </div>
@@ -540,6 +1130,22 @@
                         value="{{ detail_to_date }}" required>
                 </div>
 
+
+                <div class="col-12 col-md-2">
+                    <label class="form-label">Team hỗ trợ</label>
+                    <select name="detail_category_id" class="form-select">
+                        <option value="all" {% if detail_category_id=="all" %}selected{% endif %}>
+                            Tất cả
+                        </option>
+
+                        {% for c in reason_categories %}
+                        <option value="{{ c.id }}" {% if detail_category_id|string==c.id|string %}selected{% endif %}>
+                            {{ c.code }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
                 <div class="col-12 col-md-3 reason-filter-col">
                     <label class="form-label">Loại hỗ trợ</label>
                     <input type="hidden" name="detail_reason_ids" id="detailReasonIds"
@@ -598,6 +1204,7 @@
             <input type="hidden" name="tab" value="detail">
             <input type="hidden" name="detail_from_date" value="{{ detail_from_date }}">
             <input type="hidden" name="detail_to_date" value="{{ detail_to_date }}">
+            <input type="hidden" name="detail_category_id" value="{{ detail_category_id }}">
             <input type="hidden" name="detail_reason_ids" value="{{ detail_reason_ids or 'all' }}">
             <input type="hidden" name="employee_id" value="{{ employee_id or '' }}">
 
@@ -620,13 +1227,7 @@
                 </div>
 
                 <div class="d-flex gap-2 action-buttons">
-                    <button type="button" name="action" value="complete" class="btn btn-success" id="btnComplete"
-                        disabled>
-                        Hoàn thành
-                    </button>
-
-                    <button type="submit" name="action" value="in_progress" class="btn btn-primary" id="btnInProgress"
-                        disabled>
+                    <button type="button" class="btn btn-primary" id="btnMainStatus" disabled>
                         Đang thực hiện
                     </button>
 
@@ -643,46 +1244,48 @@
             </div>
 
             <div class="table-responsive d-none d-md-block">
-                <table class="table table-bordered table-hover align-middle">
+                <table class="table table-bordered table-hover align-middle pending-table">
                     <thead class="table-dark">
                         <tr>
-                            <th style="width: 60px;" class="text-center">
-                                <input type="checkbox" id="checkAll">
+                            <th class="col-check">
+                                <input type="checkbox" id="checkAll" class="form-check-input">
                             </th>
-                            <th>ID</th>
-                            <th>Mã nhân viên</th>
-                            <th>Ngày YC</th>
-                            <th>Loại hỗ trợ</th>
-                            <th>Mô tả lỗi</th>
-                            <th>Trạng thái</th>
+                            <th class="col-id">ID</th>
+                            <th class="col-employee">Mã NV</th>
+                            <th class="col-date">Ngày YC</th>
+                            <th class="col-reason">Loại hỗ trợ</th>
+                            <th class="col-description">Mô tả lỗi</th>
+                            <th class="col-status">Trạng thái</th>
                         </tr>
                     </thead>
 
                     <tbody>
                         {% for r in rows %}
                         <tr>
-                            <td class="text-center">
-                                <input type="checkbox" value="{{ r.id }}" class="select-issue">
+                            <td class="text-center-cell">
+                                <input type="checkbox" value="{{ r.id }}" class="form-check-input select-issue"
+                                    data-status-id="{{ r.status_id }}">
                             </td>
-
-                            <td>{{ r.id }}</td>
+                            <td class="text-center-cell">{{ r.id }}</td>
                             <td>{{ r.employee_id }}</td>
                             <td>{{ r.request_date }}</td>
                             <td>{{ r.reason_name }}</td>
-                            <td>{{ r.description or "" }}</td>
-                            <td>
+                            <td class="text-pre-line">{{ r.description or "" }}</td>
+                            <td class="text-center-cell">
                                 {% if r.status_id == 1 %}
                                 <span class="badge bg-warning text-dark">Mới</span>
                                 {% elif r.status_id == 4 %}
                                 <span class="badge bg-primary">Đang thực hiện</span>
+                                {% elif r.status_id == 2 %}
+                                <span class="badge bg-success">Hoàn thành</span>
+                                {% elif r.status_id == 3 %}
+                                <span class="badge bg-danger">Hủy</span>
                                 {% endif %}
                             </td>
                         </tr>
                         {% else %}
                         <tr>
-                            <td colspan="7" class="text-center text-muted">
-                                Không có dữ liệu chờ xử lý
-                            </td>
+                            <td colspan="7" class="text-center text-muted">Không có dữ liệu chờ xử lý</td>
                         </tr>
                         {% endfor %}
                     </tbody>
@@ -695,7 +1298,8 @@
                 <label class="mobile-result-card mb-3 d-block mobile-select-card">
                     <div class="d-flex justify-content-between align-items-start mb-2">
                         <div class="d-flex align-items-center gap-2">
-                            <input type="checkbox" value="{{ r.id }}" class="select-issue mobile-check">
+                            <input type="checkbox" value="{{ r.id }}" class="select-issue mobile-check"
+                                data-status-id="{{ r.status_id }}">
                             <div>
                                 <div class="mobile-card-title">ID #{{ r.id }}</div>
                                 <div class="mobile-card-subtitle">{{ r.employee_id }}</div>
@@ -721,7 +1325,7 @@
 
                     <div class="mobile-row">
                         <span class="mobile-label">Mô tả lỗi</span>
-                        <span class="mobile-value">{{ r.description or "" }}</span>
+                        <span class="mobile-value text-pre-line">{{ r.description or "" }}</span>
                     </div>
                 </label>
                 {% else %}
@@ -789,6 +1393,22 @@
                     <label class="form-label">Đến ngày <span class="text-danger">*</span></label>
                     <input type="date" name="search_to_date" id="searchToDate" class="form-control"
                         value="{{ search_to_date }}" required>
+                </div>
+
+
+                <div class="col-12 col-md-2">
+                    <label class="form-label">Team hỗ trợ</label>
+                    <select name="search_category_id" class="form-select">
+                        <option value="all" {% if search_category_id=="all" %}selected{% endif %}>
+                            Tất cả
+                        </option>
+
+                        {% for c in reason_categories %}
+                        <option value="{{ c.id }}" {% if search_category_id|string==c.id|string %}selected{% endif %}>
+                            {{ c.code }}
+                        </option>
+                        {% endfor %}
+                    </select>
                 </div>
 
                 <div class="col-12 col-md-3 reason-filter-col">
@@ -865,32 +1485,44 @@
         </form>
 
         <div class="table-responsive d-none d-md-block">
-            <table class="table table-bordered table-hover align-middle">
+            <table class="table table-bordered table-hover align-middle search-table">
                 <thead class="table-dark">
                     <tr>
-                        <th>ID</th>
-                        <th>Mã nhân viên</th>
-                        <th>Ngày YC</th>
-                        <th>Số phút HT</th>
-                        <th>Loại hỗ trợ</th>
-                        <th>Mô tả lỗi</th>
-                        <th>Thực tế lỗi</th>
-                        <th>Hướng xử lý</th>
-                        <th>Trạng thái</th>
+                        <th class="col-id">ID</th>
+                        <th class="col-employee">Mã NV</th>
+                        <th class="col-date">Ngày YC</th>
+                        <th class="col-minutes">TG chờ xử lý</th>
+                        <th class="col-reason">Loại hỗ trợ</th>
+                        <th class="col-description">Mô tả lỗi</th>
+                        <!-- <th class="col-actual">Thực tế lỗi</th>
+                        <th class="col-solution">Hướng xử lý</th> -->
+                        <th class="col-status nowrap-title">Trạng thái</th>
                     </tr>
                 </thead>
 
                 <tbody>
                     {% for r in search_rows %}
-                    <tr>
+                    <tr class="search-detail-row" style="cursor: pointer;" data-id="{{ r.id }}"
+                        data-employee-id="{{ r.employee_id|e }}" data-request-date="{{ r.request_date|e }}"
+                        data-completed-date="{{ r.completed_date or '' }}"
+                        data-support-minutes="{{ r.wait_time_text or '0P 0S' }}"
+                        data-reason-name="{{ r.reason_name|e }}" data-description="{{ (r.description or '')|e }}"
+                        data-actual-issue="{{ (r.actual_issue or '')|e }}" data-solution="{{ (r.solution or '')|e }}"
+                        data-status="{% if r.status_id == 1 %}Mới{% elif r.status_id == 4 %}Đang thực hiện{% elif r.status_id == 2 %}Hoàn thành{% elif r.status_id == 3 %}Hủy{% endif %}"
+                        data-started-date="{{ r.started_date or '' }}"
+                        data-wait-time="{{ r.wait_time_text or '0P 0S' }}"
+                        data-processing-time="{{ r.processing_time_text or '0P 0S' }}"
+                        data-total-time="{{ r.total_time_text or '0P 0S' }}"
+                        data-receive-time="{{ r.receive_time_text or '0P 0S' }}">
+
                         <td>{{ r.id }}</td>
                         <td>{{ r.employee_id }}</td>
                         <td>{{ r.request_date }}</td>
-                        <td>{{ r.support_minutes or 0 }}P</td>
+                        <td>{{ r.wait_time_text or "0P 0S" }}</td>
                         <td>{{ r.reason_name }}</td>
-                        <td>{{ r.description or "" }}</td>
-                        <td>{{ r.actual_issue or "" }}</td>
-                        <td>{{ r.solution or "" }}</td>
+                        <td class="text-pre-line">{{ r.description or "" }}</td>
+                        <!-- <td>{{ r.actual_issue or "" }}</td>
+                        <td>{{ r.solution or "" }}</td>  -->
                         <td>
                             {% if r.status_id == 1 %}
                             <span class="badge bg-warning text-dark">Mới</span>
@@ -905,7 +1537,7 @@
                     </tr>
                     {% else %}
                     <tr>
-                        <td colspan="9" class="text-center text-muted">
+                        <td colspan="6" class="text-center text-muted">
                             Không có dữ liệu
                         </td>
                     </tr>
@@ -917,7 +1549,18 @@
 
         <div class="d-block d-md-none">
             {% for r in search_rows %}
-            <div class="mobile-result-card mb-3">
+            <div class="mobile-result-card mb-3 search-detail-row" style="cursor: pointer;" data-id="{{ r.id }}"
+                data-employee-id="{{ r.employee_id|e }}" data-request-date="{{ r.request_date|e }}"
+                data-started-date="{{ r.started_date or '' }}" data-completed-date="{{ r.completed_date or '' }}"
+                data-wait-time="{{ r.wait_time_text or '0P 0S' }}"
+                data-processing-time="{{ r.processing_time_text or '0P 0S' }}"
+                data-total-time="{{ r.total_time_text or '0P 0S' }}"
+                data-support-minutes="{{ r.wait_time_text or '0P 0S' }}" data-reason-name="{{ r.reason_name|e }}"
+                data-description="{{ (r.description or '')|e }}" data-actual-issue="{{ (r.actual_issue or '')|e }}"
+                data-solution="{{ (r.solution or '')|e }}"
+                data-status="{% if r.status_id == 1 %}Mới{% elif r.status_id == 4 %}Đang thực hiện{% elif r.status_id == 2 %}Hoàn thành{% elif r.status_id == 3 %}Hủy{% endif %}"
+                data-receive-time="{{ r.receive_time_text or '0P 0S' }}">
+
                 <div class="d-flex justify-content-between align-items-start mb-2">
                     <div>
                         <div class="mobile-card-title">ID #{{ r.id }}</div>
@@ -954,10 +1597,10 @@
 
                 <div class="mobile-row">
                     <span class="mobile-label">Mô tả lỗi</span>
-                    <span class="mobile-value">{{ r.description or "" }}</span>
+                    <span class="mobile-value text-pre-line">{{ r.description or "" }}</span>
                 </div>
 
-                <div class="mobile-row">
+                <!-- <div class="mobile-row">
                     <span class="mobile-label">Thực tế lỗi</span>
                     <span class="mobile-value">{{ r.actual_issue or "" }}</span>
                 </div>
@@ -965,7 +1608,7 @@
                 <div class="mobile-row">
                     <span class="mobile-label">Hướng xử lý</span>
                     <span class="mobile-value">{{ r.solution or "" }}</span>
-                </div>
+                </div> -->
             </div>
             {% else %}
             <div class="text-center text-muted py-3">
@@ -1022,11 +1665,166 @@
     </div>
 </div>
 
+
+<!-- pop up hiển thị chi tiết ticket  -->
+<div class="modal fade" id="ticketDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-shield-check"></i>
+                    Chi tiết yêu cầu hỗ trợ #<span id="detailTicketId"></span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="container-fluid">
+                    <div class="row g-3">
+
+                        <div class="col-12 col-md-6">
+                            <div class="detail-card field-employee">
+                                <div class="detail-label">
+                                    <i class="bi bi-person-badge"></i>
+                                    Mã nhân viên
+                                </div>
+                                <div class="detail-value" id="detailEmployeeId"></div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <div class="detail-card field-status">
+                                <div class="detail-label">
+                                    <i class="bi bi-activity"></i>
+                                    Trạng thái
+                                </div>
+                                <div class="detail-value" id="detailStatus"></div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <div class="detail-card field-date">
+                                <div class="detail-label">
+                                    <i class="bi bi-calendar-plus"></i>
+                                    Ngày yêu cầu
+                                </div>
+                                <div class="detail-value" id="detailRequestDate"></div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <div class="detail-card field-date">
+                                <div class="detail-label">
+                                    <i class="bi bi-play-circle"></i>
+                                    Ngày thực hiện
+                                </div>
+                                <div class="detail-value" id="detailStartedDate"></div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <div class="detail-card field-date">
+                                <div class="detail-label">
+                                    <i class="bi bi-check2-square"></i>
+                                    Ngày hoàn thành
+                                </div>
+                                <div class="detail-value" id="detailCompletedDate"></div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <div class="detail-card field-reason">
+                                <div class="detail-label">
+                                    <i class="bi bi-tags"></i>
+                                    Loại hỗ trợ
+                                </div>
+                                <div class="detail-value" id="detailReasonName"></div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <div class="detail-card field-time">
+                                <div class="detail-label">
+                                    <i class="bi bi-stopwatch"></i>
+                                    TG tiếp nhận
+                                </div>
+                                <div class="detail-value" id="detailReceiveTime"></div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <div class="detail-card field-time">
+                                <div class="detail-label">
+                                    <i class="bi bi-hourglass-split"></i>
+                                    TG chờ xử lý
+                                </div>
+                                <div class="detail-value" id="detailWaitTime"></div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <div class="detail-card field-time">
+                                <div class="detail-label">
+                                    <i class="bi bi-tools"></i>
+                                    TG xử lý
+                                </div>
+                                <div class="detail-value" id="detailProcessingTime"></div>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="detail-card field-error">
+                                <div class="detail-label">
+                                    <i class="bi bi-exclamation-triangle"></i>
+                                    Mô tả lỗi
+                                </div>
+                                <div class="detail-value detail-text" id="detailDescription"></div>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="detail-card field-actual">
+                                <div class="detail-label">
+                                    <i class="bi bi-clipboard-pulse"></i>
+                                    Thực tế lỗi ghi nhận
+                                </div>
+                                <div class="detail-value detail-text" id="detailActualIssue"></div>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="detail-card field-solution">
+                                <div class="detail-label">
+                                    <i class="bi bi-lightbulb"></i>
+                                    Hướng xử lý
+                                </div>
+                                <div class="detail-value detail-text" id="detailSolution"></div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                    <i class="bi bi-x-circle me-1"></i>
+                    Đóng
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <script>
     document.addEventListener("DOMContentLoaded", function () {
-        const chartByDay = {{ chart_by_day| safe }};
+        const chartByDay = {{ chart_by_day| safe
+    }};
     const chartByReason = {{ chart_by_reason| safe }};
     const chartByStatus = {{ chart_by_status| safe }};
     const chartMinutesByDay = {{ chart_minutes_by_day| safe }};
@@ -1095,7 +1893,7 @@
         data: {
             labels: chartMinutesByDay.map(item => item.label),
             datasets: [{
-                label: "Tổng phút hỗ trợ",
+                label: "Tổng phút xử lý",
                 data: chartMinutesByDay.map(item => item.total)
             }]
         },
@@ -1152,8 +1950,7 @@
         const checkAll = document.getElementById("checkAll");
         const mobileCheckAll = document.getElementById("mobileCheckAll");
 
-        const btnComplete = document.getElementById("btnComplete");
-        const btnInProgress = document.getElementById("btnInProgress");
+        const btnMainStatus = document.getElementById("btnMainStatus");
         const btnReject = document.getElementById("btnReject");
 
         const bulkActionForm = document.getElementById("bulkActionForm");
@@ -1202,14 +1999,66 @@
             });
         }
 
+        function getSelectedChecks() {
+            return getVisibleIssueChecks().filter(item => item.checked);
+        }
+
+        function getMainActionFromSelection() {
+            const selected = getSelectedChecks();
+
+            if (selected.length <= 0) {
+                return "";
+            }
+
+            const statuses = [...new Set(selected.map(item => item.dataset.statusId))];
+
+            if (statuses.length > 1) {
+                return "mixed";
+            }
+
+            if (statuses[0] === "1") {
+                return "in_progress";
+            }
+
+            if (statuses[0] === "4") {
+                return "complete";
+            }
+
+            return "";
+        }
+
         function updateBulkButtons() {
             const visibleChecks = getVisibleIssueChecks();
             const checkedCount = visibleChecks.filter(item => item.checked).length;
             const hasChecked = checkedCount > 0;
 
-            if (btnComplete) btnComplete.disabled = !hasChecked;
-            if (btnInProgress) btnInProgress.disabled = !hasChecked;
-            if (btnReject) btnReject.disabled = !hasChecked;
+            const mainAction = getMainActionFromSelection();
+
+            if (btnMainStatus) {
+                btnMainStatus.disabled = !hasChecked || mainAction === "" || mainAction === "mixed";
+
+                if (mainAction === "in_progress") {
+                    btnMainStatus.textContent = "Đang thực hiện";
+                    btnMainStatus.classList.remove("btn-success");
+                    btnMainStatus.classList.add("btn-primary");
+                } else if (mainAction === "complete") {
+                    btnMainStatus.textContent = "Hoàn thành";
+                    btnMainStatus.classList.remove("btn-primary");
+                    btnMainStatus.classList.add("btn-success");
+                } else if (mainAction === "mixed") {
+                    btnMainStatus.textContent = "Chọn cùng trạng thái";
+                    btnMainStatus.classList.remove("btn-success");
+                    btnMainStatus.classList.add("btn-primary");
+                } else {
+                    btnMainStatus.textContent = "Đang thực hiện";
+                    btnMainStatus.classList.remove("btn-success");
+                    btnMainStatus.classList.add("btn-primary");
+                }
+            }
+
+            if (btnReject) {
+                btnReject.disabled = !hasChecked;
+            }
 
             const allChecked = visibleChecks.length > 0 && checkedCount === visibleChecks.length;
 
@@ -1263,8 +2112,8 @@
             });
         });
 
-        if (btnComplete) {
-            btnComplete.addEventListener("click", function () {
+        if (btnMainStatus) {
+            btnMainStatus.addEventListener("click", function () {
                 const selectedIds = getSelectedIds();
 
                 if (selectedIds.length <= 0) {
@@ -1272,13 +2121,40 @@
                     return;
                 }
 
-                if (modalActualIssue) modalActualIssue.value = "";
-                if (modalSolution) modalSolution.value = "";
+                const mainAction = getMainActionFromSelection();
 
-                if (completeModal) {
-                    completeModal.show();
-                } else {
-                    alert("Bootstrap chưa load, không mở được popup.");
+                if (mainAction === "mixed") {
+                    alert("Vui lòng chỉ chọn các ticket cùng trạng thái.");
+                    return;
+                }
+
+                if (mainAction === "in_progress") {
+                    fillSelectedIdsToForm();
+
+                    const oldActionInput = bulkActionForm.querySelector('input[name="action"][type="hidden"]');
+                    if (oldActionInput) {
+                        oldActionInput.remove();
+                    }
+
+                    const actionInput = document.createElement("input");
+                    actionInput.type = "hidden";
+                    actionInput.name = "action";
+                    actionInput.value = "in_progress";
+                    bulkActionForm.appendChild(actionInput);
+
+                    bulkActionForm.submit();
+                    return;
+                }
+
+                if (mainAction === "complete") {
+                    if (modalActualIssue) modalActualIssue.value = "";
+                    if (modalSolution) modalSolution.value = "";
+
+                    if (completeModal) {
+                        completeModal.show();
+                    } else {
+                        alert("Bootstrap chưa load, không mở được popup.");
+                    }
                 }
             });
         }
@@ -1324,13 +2200,7 @@
             bulkActionForm.addEventListener("submit", function (event) {
                 const submitter = event.submitter;
 
-                if (
-                    submitter &&
-                    (
-                        submitter.value === "reject" ||
-                        submitter.value === "in_progress"
-                    )
-                ) {
+                if (submitter && submitter.value === "reject") {
                     fillSelectedIdsToForm();
                 }
             });
@@ -1650,6 +2520,44 @@
             weekId: "searchWeek",
             fromDateId: "searchFromDate",
             toDateId: "searchToDate"
+        });
+    });
+</script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const ticketDetailModalEl = document.getElementById("ticketDetailModal");
+
+        if (!ticketDetailModalEl || !window.bootstrap) {
+            return;
+        }
+
+        const ticketDetailModal = new bootstrap.Modal(ticketDetailModalEl);
+
+        function setText(id, value) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.textContent = value && String(value).trim() ? value : "-";
+            }
+        }
+
+        document.querySelectorAll(".search-detail-row").forEach(row => {
+            row.addEventListener("click", function () {
+                setText("detailTicketId", row.dataset.id);
+                setText("detailEmployeeId", row.dataset.employeeId);
+                setText("detailRequestDate", row.dataset.requestDate);
+                setText("detailStartedDate", row.dataset.startedDate);
+                setText("detailCompletedDate", row.dataset.completedDate);
+                setText("detailWaitTime", row.dataset.waitTime);
+                setText("detailProcessingTime", row.dataset.processingTime);
+                setText("detailReceiveTime", row.dataset.receiveTime);
+                setText("detailReasonName", row.dataset.reasonName);
+                setText("detailDescription", row.dataset.description);
+                setText("detailActualIssue", row.dataset.actualIssue);
+                setText("detailSolution", row.dataset.solution);
+                setText("detailStatus", row.dataset.status);
+
+                ticketDetailModal.show();
+            });
         });
     });
 </script>

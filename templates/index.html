@@ -12,9 +12,8 @@
         width: 100%;
         overflow: hidden;
         position: relative;
-        background-image:
-            linear-gradient(rgba(15, 23, 42, 0.45), rgba(15, 23, 42, 0.55)),
-            url("{{ url_for('static', filename='images/home-banner.jpg') }}");
+        background-image: linear-gradient(rgba(15, 23, 42, 0.45), rgba(15, 23, 42, 0.55)),
+        url("{{ url_for('static', filename='images/home-banner.jpg') }}");
         background-size: cover;
         background-position: center;
         background-repeat: no-repeat;
@@ -33,7 +32,7 @@
         text-align: center;
         color: #fff;
         margin-bottom: 24px;
-        text-shadow: 0 2px 10px rgba(0,0,0,0.45);
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
     }
 
     .home-title-box h1 {
@@ -47,17 +46,17 @@
         margin-bottom: 0;
     }
 
-  .menu-card {
-    border: 1px solid rgba(255, 255, 255, 0.65);
-    border-radius: 22px;
-    background: rgba(255, 255, 255, 0.45);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.22);
-}
+    .menu-card {
+        border: 1px solid rgba(255, 255, 255, 0.45);
+        border-radius: 22px;
+        background: rgba(255, 255, 255, 0.25);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        box-shadow: 0 12px 36px rgba(0, 0, 0, 0.16);
+    }
 
     .menu-btn {
-        height: 60px;
+        height: 50px;
         font-size: 18px;
         font-weight: 600;
         border-radius: 12px;
@@ -90,6 +89,37 @@
             font-size: 16px;
         }
     }
+
+    .login-card {
+        max-width: 450px;
+        margin: 0 auto;
+    }
+
+    .admin-menu-card {
+        max-width: 450px;
+        margin: 0 auto;
+    }
+
+    .login-card .card-body {
+        padding: 28px !important;
+    }
+
+    .login-card h2 {
+        font-size: 30px;
+    }
+
+    .login-card .form-control {
+        height: 48px;
+    }
+
+    .login-card .menu-btn {
+        height: 52px;
+        font-size: 17px;
+    }
+
+    .text-muted a {
+        color: blue
+    }
 </style>
 
 <div class="home-full">
@@ -99,17 +129,21 @@
             <p>Hệ thống ghi nhận và theo dõi yêu cầu hỗ trợ nội bộ</p>
         </div>
 
-        <div class="card menu-card">
+        <div class="card menu-card {% if session.get('is_admin') %}admin-menu-card{% else %}login-card{% endif %}">
             <div class="card-body p-4">
+
+                {% if session.get("is_admin") %}
                 <h2 class="text-center mb-4">Menu</h2>
 
                 <div class="d-grid gap-3">
-                    <a href="/support" class="btn btn-primary menu-btn d-flex align-items-center justify-content-center">
+                    <a href="/support"
+                        class="btn btn-primary menu-btn d-flex align-items-center justify-content-center">
                         <i class="bi bi-headset me-2"></i>
                         Gọi hỗ trợ
                     </a>
 
-                    <a href="/report?tab=chart" class="btn btn-success menu-btn d-flex align-items-center justify-content-center">
+                    <a href="/report?tab=chart"
+                        class="btn btn-success menu-btn d-flex align-items-center justify-content-center">
                         <i class="bi bi-bar-chart me-2"></i>
                         Báo cáo hao phí thời gian hỗ trợ
                     </a>
@@ -118,7 +152,42 @@
                         <i class="bi bi-qr-code me-2"></i>
                         Tạo QR gọi hỗ trợ
                     </a>
+
+                    <a href="{{ url_for('logout') }}"
+                        class="btn btn-outline-danger menu-btn d-flex align-items-center justify-content-center">
+                        Đăng xuất
+                    </a>
                 </div>
+
+                {% else %}
+                <h2 class="text-center mb-2">Đăng nhập</h2>
+
+
+                <form method="post" action="{{ url_for('login') }}">
+                    <input type="hidden" name="next" value="{{ next_url }}">
+
+                    <div class="mb-3">
+                        <label class="form-label">Tài khoản</label>
+                        <input type="text" name="username" class="form-control form-control-lg" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Mật khẩu</label>
+                        <input type="password" name="password" class="form-control form-control-lg" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary menu-btn w-100">
+                        Đăng nhập
+                    </button>
+                </form>
+
+                <div class="text-center mt-3 text-muted">
+                    <a href="{{ url_for('support') }}" class="text-decoration-none">
+                        Tôi cần gọi hỗ trợ
+                    </a>
+                </div>
+                {% endif %}
+
             </div>
         </div>
     </div>

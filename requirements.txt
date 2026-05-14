@@ -3,3 +3,5 @@ pyodbc
 pandas
 openpyxl
 qrcode[pil]
+pywebpush
+py-vapid
